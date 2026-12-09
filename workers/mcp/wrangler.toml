@@ -10,4 +10,9 @@ enabled = true
 
 [vars]
 SITE_BASE_URL = "https://signal-brief-e8i.pages.dev"
+QUOTES_API_BASE = "https://signal-brief-quotes.signal-brief-ctang.workers.dev"
 EXTRA_ALLOWED_ORIGINS = ""
+
+[[services]]
+binding = "QUOTES_SERVICE"
+service = "signal-brief-quotes"
