@@ -1,16 +1,20 @@
 /**
- * Signal Brief Real-Time Multi-Asset Market Quotes & Technicals Worker (Cloudflare Edge Cache).
+ * Signal Brief Real-Time Multi-Asset Market Quotes, Search & History Worker (Cloudflare Edge Cache).
  *
  * Endpoints:
- *   GET /health              -> Service status
- *   GET /quotes              -> Live 45-asset quotes + intraday sparklines + macro pulse (60s edge cache)
- *   GET /detail?symbol=NVDA  -> 1Y daily close series + 52W range + MA20/50/200 + RSI(14) + MACD + Vol20d (5m edge cache)
+ *   GET /health                           -> Service status
+ *   GET /quotes[?extra=AMD,PDD,...]       -> Live 45-asset quotes (+ up to 15 custom tickers) + sparklines + macro pulse (60s edge cache)
+ *   GET /search?q=<query>                 -> Search global stocks/ETFs/indices/crypto with curated Chinese + live Yahoo fusion (10m edge cache)
+ *   GET /detail?symbol=<SYM>              -> 1Y daily close series + 52W range + YTD/1W/1M/3M/6M/1Y returns + MA20/50/200 + RSI(14) + MACD + Vol20d (5m edge cache)
+ *   GET /history?symbol=<SYM>&range=3y|5y|max -> Long-horizon weekly/monthly series for 3Y / 5Y / MAX charts (30m edge cache)
  */
 
 const CACHE_TTL_SEC = 60;
 const DETAIL_TTL_SEC = 300;
+const HISTORY_TTL_SEC = 1800;
+const SEARCH_TTL_SEC = 600;
 
-// Tuple: [symbol, label, kind, decimals, news_query, on_tape]
+// Built-in 45 core assets: [symbol, label, kind, decimals, news_query, on_tape]
 const SYMBOLS = [
   // 1. Global Indices (9)
   ["^GSPC", "标普500", "index", 1, "美股", true],
@@ -65,7 +69,87 @@ const SYMBOLS = [
   ["MSTR", "Strategy", "crypto", 2, "比特币", false],
 ];
 
+// Curated popular global/CN/HK stocks & ETFs for instant Chinese/English search: [symbol, zh_name, exchange, type, aliases]
+const POPULAR_SEARCH = [
+  ["AMD", "超威半导体 AMD", "NASDAQ", "股票", "amd 超威 芯片 半导体"],
+  ["AVGO", "博通 Broadcom", "NASDAQ", "股票", "avgo 博通 broadcom ai芯片"],
+  ["ASML", "阿斯麦 ASML", "NASDAQ", "股票", "asml 阿斯麦 光刻机"],
+  ["INTC", "英特尔 Intel", "NASDAQ", "股票", "intc 英特尔 intel"],
+  ["QCOM", "高通 Qualcomm", "NASDAQ", "股票", "qcom 高通 qualcomm"],
+  ["ARM", "Arm Holdings", "NASDAQ", "股票", "arm 芯片"],
+  ["MU", "美光科技 Micron", "NASDAQ", "股票", "mu 美光 micron 存储"],
+  ["ORCL", "甲骨文 Oracle", "NYSE", "股票", "orcl 甲骨文 oracle"],
+  ["NFLX", "奈飞 Netflix", "NASDAQ", "股票", "nflx 奈飞 netflix"],
+  ["PLTR", "Palantir", "NASDAQ", "股票", "pltr palantir 帕兰提尔 ai"],
+  ["CRM", "赛富时 Salesforce", "NYSE", "股票", "crm 赛富时 salesforce"],
+  ["COIN", "Coinbase", "NASDAQ", "股票", "coin coinbase 加密"],
+  ["HOOD", "Robinhood", "NASDAQ", "股票", "hood robinhood 券商"],
+  ["UBER", "优步 Uber", "NYSE", "股票", "uber 优步"],
+  ["DIS", "迪士尼 Disney", "NYSE", "股票", "dis 迪士尼 disney"],
+  ["LLY", "礼来 Eli Lilly", "NYSE", "股票", "lly 礼来 减肥药 医药"],
+  ["NVO", "诺和诺德 Novo Nordisk", "NYSE", "股票", "nvo 诺和诺德 减肥药"],
+  ["BRK-B", "伯克希尔 B", "NYSE", "股票", "brk 伯克希尔 巴菲特 berkshire"],
+  ["JPM", "摩根大通 JPMorgan", "NYSE", "股票", "jpm 摩根大通 银行"],
+  ["GS", "高盛 Goldman Sachs", "NYSE", "股票", "gs 高盛 goldman"],
+  ["V", "Visa", "NYSE", "股票", "visa 支付"],
+  ["COST", "好市多 Costco", "NASDAQ", "股票", "cost 好市多 costco"],
+  ["WMT", "沃尔玛 Walmart", "NYSE", "股票", "wmt 沃尔玛 walmart"],
+  ["KO", "可口可乐 Coca-Cola", "NYSE", "股票", "ko 可口可乐 coca"],
+  ["XOM", "埃克森美孚 Exxon", "NYSE", "股票", "xom 埃克森 石油"],
+  ["BA", "波音 Boeing", "NYSE", "股票", "ba 波音 boeing"],
+  ["SPY", "标普500 ETF (SPY)", "NYSEArca", "ETF", "spy 标普 etf 美股"],
+  ["QQQ", "纳指100 ETF (QQQ)", "NASDAQ", "ETF", "qqq 纳指 纳斯达克 etf"],
+  ["IWM", "罗素2000 ETF", "NYSEArca", "ETF", "iwm 罗素 小盘 etf"],
+  ["TLT", "20年美债 ETF", "NASDAQ", "ETF", "tlt 美债 长债 etf"],
+  ["GLD", "黄金 ETF (GLD)", "NYSEArca", "ETF", "gld 黄金 etf"],
+  ["SMH", "半导体 ETF (SMH)", "NASDAQ", "ETF", "smh 半导体 芯片 etf"],
+  ["ARKK", "方舟创新 ETF", "NYSEArca", "ETF", "arkk 木头姐 方舟 etf"],
+  ["IBIT", "贝莱德比特币 ETF", "NASDAQ", "ETF", "ibit 比特币 贝莱德 etf"],
+  ["PDD", "拼多多", "NASDAQ", "中概", "pdd 拼多多 temu"],
+  ["BABA", "阿里巴巴 (美股)", "NYSE", "中概", "baba 阿里 阿里巴巴"],
+  ["JD", "京东 (美股)", "NASDAQ", "中概", "jd 京东"],
+  ["BIDU", "百度 (美股)", "NASDAQ", "中概", "bidu 百度"],
+  ["NIO", "蔚来", "NYSE", "中概", "nio 蔚来 电动车"],
+  ["LI", "理想汽车", "NASDAQ", "中概", "li 理想 理想汽车"],
+  ["XPEV", "小鹏汽车", "NYSE", "中概", "xpev 小鹏 小鹏汽车"],
+  ["TCOM", "携程", "NASDAQ", "中概", "tcom 携程 旅游"],
+  ["BILI", "哔哩哔哩 B站", "NASDAQ", "中概", "bili 哔哩哔哩 b站"],
+  ["FUTU", "富途控股", "NASDAQ", "中概", "futu 富途 牛牛"],
+  ["LKNCY", "瑞幸咖啡", "OTC", "中概", "lkncy 瑞幸 咖啡"],
+  ["9992.HK", "泡泡玛特", "HKSE", "港股", "9992 泡泡玛特 popmart labubu"],
+  ["9633.HK", "农夫山泉", "HKSE", "港股", "9633 农夫山泉"],
+  ["1024.HK", "快手", "HKSE", "港股", "1024 快手 kuaishou"],
+  ["9618.HK", "京东集团 (港股)", "HKSE", "港股", "9618 京东 港股"],
+  ["9888.HK", "百度集团 (港股)", "HKSE", "港股", "9888 百度 港股"],
+  ["0941.HK", "中国移动", "HKSE", "港股", "0941 941 中国移动 红利"],
+  ["0883.HK", "中国海洋石油", "HKSE", "港股", "0883 883 中海油 石油"],
+  ["0005.HK", "汇丰控股", "HKSE", "港股", "0005 5 汇丰 hsbc"],
+  ["1299.HK", "友邦保险", "HKSE", "港股", "1299 友邦 aia"],
+  ["0388.HK", "香港交易所", "HKSE", "港股", "0388 388 港交所 hkex"],
+  ["0992.HK", "联想集团", "HKSE", "港股", "0992 992 联想 lenovo"],
+  ["2318.HK", "中国平安 (港股)", "HKSE", "港股", "2318 平安 中国平安 港股"],
+  ["0175.HK", "吉利汽车", "HKSE", "港股", "0175 175 吉利 geely"],
+  ["2020.HK", "安踏体育", "HKSE", "港股", "2020 安踏 anta"],
+  ["601318.SS", "中国平安", "上海", "A股", "601318 平安 中国平安"],
+  ["600036.SS", "招商银行", "上海", "A股", "600036 招行 招商银行"],
+  ["601398.SS", "工商银行", "上海", "A股", "601398 工行 工商银行"],
+  ["600900.SS", "长江电力", "上海", "A股", "600900 长江电力 水电 红利"],
+  ["601899.SS", "紫金矿业", "上海", "A股", "601899 紫金 紫金矿业 铜 金"],
+  ["688256.SS", "寒武纪", "上海科创", "A股", "688256 寒武纪 ai芯片"],
+  ["000858.SZ", "五粮液", "深圳", "A股", "000858 五粮液 白酒"],
+  ["002594.SZ", "比亚迪 (A股)", "深圳", "A股", "002594 比亚迪 a股"],
+  ["000333.SZ", "美的集团", "深圳", "A股", "000333 美的 美的集团"],
+  ["002475.SZ", "立讯精密", "深圳", "A股", "002475 立讯 立讯精密 果链"],
+  ["300308.SZ", "中际旭创", "深圳创业", "A股", "300308 中际旭创 光模块"],
+  ["300760.SZ", "迈瑞医疗", "深圳创业", "A股", "300760 迈瑞 迈瑞医疗"],
+  ["300059.SZ", "东方财富", "深圳创业", "A股", "300059 东方财富 东财"],
+  ["DOGE-USD", "狗狗币 DOGE", "CRYPTO", "加密", "doge 狗狗币 dogecoin"],
+  ["XRP-USD", "瑞波币 XRP", "CRYPTO", "加密", "xrp 瑞波币 ripple"],
+  ["BNB-USD", "币安币 BNB", "CRYPTO", "加密", "bnb 币安币 binance"],
+];
+
 const SYMBOL_MAP = new Map(SYMBOLS.map((s) => [s[0], s]));
+const POPULAR_MAP = new Map(POPULAR_SEARCH.map((p) => [p[0], p]));
 
 const FNG_ZH = {
   "Extreme Fear": "极度恐慌",
@@ -75,10 +159,52 @@ const FNG_ZH = {
   "Extreme Greed": "极度贪婪",
 };
 
+const TYPE_ZH = {
+  EQUITY: "股票",
+  ETF: "ETF",
+  INDEX: "指数",
+  CRYPTOCURRENCY: "加密",
+  FUTURE: "期货",
+  CURRENCY: "外汇",
+  MUTUALFUND: "基金",
+};
+
 const UA_HDR = {
   "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
   Accept: "application/json",
 };
+
+const VALID_SYM_RE = /^[A-Z0-9^][A-Z0-9.\-=^]{0,19}$/;
+
+function normalizeSymbol(raw) {
+  return String(raw || "").trim().toUpperCase();
+}
+
+function isValidSymbol(sym) {
+  return VALID_SYM_RE.test(sym);
+}
+
+function inferDecimals(sym, price) {
+  const cfg = SYMBOL_MAP.get(sym);
+  if (cfg) return cfg[3];
+  const p = Number(price || 0);
+  if (sym.endsWith("-USD") && p >= 1000) return 0;
+  if (p >= 1000) return 1;
+  if (p >= 10) return 2;
+  if (p >= 1) return 3;
+  return 4;
+}
+
+function inferKind(sym, quoteType) {
+  const cfg = SYMBOL_MAP.get(sym);
+  if (cfg) return cfg[2];
+  if (sym.endsWith(".HK") || sym.endsWith(".SS") || sym.endsWith(".SZ")) return "cn_hk";
+  if (sym.endsWith("-USD") || quoteType === "CRYPTOCURRENCY") return "crypto";
+  if (sym.startsWith("^") || quoteType === "INDEX") return "index";
+  if (sym.endsWith("=F") || quoteType === "FUTURE") return "cmdty";
+  if (sym.endsWith("=X") || quoteType === "CURRENCY") return "fx";
+  return "custom";
+}
 
 function roundNum(val, dec) {
   const f = Math.pow(10, dec);
@@ -121,7 +247,7 @@ function getCorsHeaders(request, env) {
   };
 }
 
-// Technical Indicators computed cleanly from daily closes
+// Technical Indicators
 function calcSMA(arr, period) {
   if (arr.length < period) return null;
   let sum = 0;
@@ -170,18 +296,14 @@ function calcMACD(arr) {
   if (arr.length < 35) return null;
   const e12 = calcEMASeries(arr, 12);
   const e26 = calcEMASeries(arr, 26);
-  // Align tails: e12 has length N-11, e26 has length N-25 -> offset 14
   const offset = e12.length - e26.length;
   const macdLine = [];
-  for (let i = 0; i < e26.length; i++) {
-    macdLine.push(e12[i + offset] - e26[i]);
-  }
+  for (let i = 0; i < e26.length; i++) macdLine.push(e12[i + offset] - e26[i]);
   const sigLine = calcEMASeries(macdLine, 9);
   if (!sigLine.length) return null;
   const macd = macdLine[macdLine.length - 1];
   const signal = sigLine[sigLine.length - 1];
-  const hist = macd - signal;
-  return { macd, signal, hist };
+  return { macd, signal, hist: macd - signal };
 }
 
 function calcVol20d(arr) {
@@ -196,23 +318,32 @@ function calcVol20d(arr) {
   return Math.sqrt(variance * 252) * 100;
 }
 
-async function buildDetailPayload(sym) {
-  const cfg = SYMBOL_MAP.get(sym);
-  if (!cfg) return null;
-  const [, label, kind, dec, newsQ] = cfg;
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1y&interval=1d`;
-  const resp = await fetch(url, { headers: UA_HDR, signal: AbortSignal.timeout(7500) });
+async function fetchYahooChart(sym, range, interval) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
+  const resp = await fetch(url, { headers: UA_HDR, signal: AbortSignal.timeout(8000) });
   if (!resp.ok) return null;
   const json = await resp.json();
-  const r0 = json?.chart?.result?.[0];
+  return json?.chart?.result?.[0] || null;
+}
+
+async function buildDetailPayload(sym) {
+  const r0 = await fetchYahooChart(sym, "1y", "1d");
   if (!r0) return null;
 
+  const cfg = SYMBOL_MAP.get(sym);
+  const pop = POPULAR_MAP.get(sym);
   const meta = r0.meta || {};
   const tsArr = r0.timestamp || [];
   const q0 = r0.indicators?.quote?.[0] || {};
   const closeArr = q0.close || [];
   const highArr = q0.high || [];
   const lowArr = q0.low || [];
+
+  const rawPrice = Number(meta.regularMarketPrice || 0);
+  const dec = inferDecimals(sym, rawPrice || closeArr[closeArr.length - 1] || 100);
+  const label = (cfg && cfg[1]) || (pop && pop[1]) || meta.shortName || meta.longName || sym;
+  const kind = inferKind(sym, meta.instrumentType);
+  const newsQ = (cfg && cfg[4]) || (pop && pop[1].split(" ")[0]) || sym;
 
   const series = [];
   const closes = [];
@@ -230,9 +361,9 @@ async function buildDetailPayload(sym) {
     closes.push(c);
     series.push({ t: Number(tsArr[i]), c: roundNum(c, Math.max(dec, 2)) });
   }
+  if (!closes.length && !(rawPrice > 0)) return null;
 
-  const price = Number(meta.regularMarketPrice || (closes.length ? closes[closes.length - 1] : 0));
-  // Never fall back to meta.chartPreviousClose on a 1y chart (that is the close 1 year ago!).
+  const price = rawPrice > 0 ? rawPrice : closes[closes.length - 1];
   let prev = Number(meta.previousClose || 0);
   if (!(prev > 0) && closes.length >= 2) {
     const lastTs = series[series.length - 1].t;
@@ -254,6 +385,17 @@ async function buildDetailPayload(sym) {
   };
   const ret1y = closes.length >= 2 && closes[0] > 0 ? roundNum(((price - closes[0]) / closes[0]) * 100, 2) : null;
 
+  // Compute YTD return vs last trading day of previous calendar year (or first bar of current year)
+  let retYtd = null;
+  if (series.length >= 2) {
+    const latestYear = new Date(series[series.length - 1].t * 1000).getUTCFullYear();
+    const jan1Ts = Date.UTC(latestYear, 0, 1) / 1000;
+    let firstCurrIdx = series.findIndex((p) => p.t >= jan1Ts);
+    if (firstCurrIdx === -1) firstCurrIdx = 0;
+    const ytdBase = firstCurrIdx > 0 ? series[firstCurrIdx - 1].c : series[firstCurrIdx].c;
+    if (ytdBase > 0) retYtd = roundNum(((price - ytdBase) / ytdBase) * 100, 2);
+  }
+
   const ma20 = calcSMA(closes, 20);
   const ma50 = calcSMA(closes, 50);
   const ma200 = calcSMA(closes, 200);
@@ -261,7 +403,6 @@ async function buildDetailPayload(sym) {
   const macdObj = calcMACD(closes);
   const vol20d = calcVol20d(closes);
 
-  // Composite technical score (-4 to +4)
   let score = 0;
   let signalsCount = 0;
   if (ma20 !== null) { signalsCount++; score += price >= ma20 ? 1 : -1; }
@@ -308,6 +449,7 @@ async function buildDetailPayload(sym) {
       m1: retN(21),
       m3: retN(63),
       m6: retN(126),
+      ytd: retYtd,
       y1: ret1y,
     },
     technicals: {
@@ -332,8 +474,166 @@ async function buildDetailPayload(sym) {
   };
 }
 
-async function fetchSparkBatch(chunk) {
-  const syms = encodeURIComponent(chunk.map((c) => c[0]).join(","));
+async function buildHistoryPayload(sym, range) {
+  const initialIv = range === "max" ? "1mo" : "1wk";
+  let r0 = await fetchYahooChart(sym, range, initialIv);
+  if (!r0) return null;
+
+  let interval = initialIv;
+  const extractSeries = (res) => {
+    const tsArr = res.timestamp || [];
+    const closeArr = res.indicators?.quote?.[0]?.close || [];
+    const rawPrice = Number(res.meta?.regularMarketPrice || 0);
+    const dec = inferDecimals(sym, rawPrice || closeArr[closeArr.length - 1] || 100);
+    const out = [];
+    for (let i = 0; i < tsArr.length; i++) {
+      const c = Number(closeArr[i]);
+      if (!Number.isFinite(c) || c <= 0) continue;
+      out.push({ t: Number(tsArr[i]), c: roundNum(c, Math.max(dec, 2)) });
+    }
+    return { series: out, dec };
+  };
+
+  let { series, dec } = extractSeries(r0);
+  // For recent IPOs where max/1mo has < 36 monthly points, upgrade cleanly to weekly bars!
+  if (range === "max" && series.length < 36) {
+    const wkRes = await fetchYahooChart(sym, "max", "1wk");
+    if (wkRes) {
+      const wk = extractSeries(wkRes);
+      if (wk.series.length > series.length) {
+        series = wk.series;
+        dec = wk.dec;
+        interval = "1wk";
+      }
+    }
+  }
+  if (series.length < 2) return null;
+
+  const first = series[0].c;
+  const last = series[series.length - 1].c;
+  const pct = first > 0 ? roundNum(((last - first) / first) * 100, 2) : 0;
+
+  return {
+    ok: true,
+    symbol: sym,
+    range,
+    interval,
+    decimals: dec,
+    pct,
+    count: series.length,
+    series,
+  };
+}
+
+async function searchSymbols(rawQuery) {
+  const q = String(rawQuery || "").trim();
+  if (!q) return [];
+  const qLow = q.toLowerCase();
+  const qUp = q.toUpperCase();
+
+  const results = [];
+  const seen = new Set();
+  const pushItem = (it) => {
+    const s = normalizeSymbol(it.symbol);
+    if (!s || !isValidSymbol(s) || seen.has(s)) return;
+    seen.add(s);
+    results.push({ ...it, symbol: s });
+  };
+
+  // 1. Built-in 45 core assets match
+  for (const [sym, label, kind, , newsQ] of SYMBOLS) {
+    if (sym.toLowerCase().includes(qLow) || label.toLowerCase().includes(qLow) || (newsQ && newsQ.toLowerCase().includes(qLow))) {
+      pushItem({
+        symbol: sym,
+        label,
+        long_name: sym,
+        exchange: kind === "cn_hk" ? "中港" : kind === "crypto" ? "CRYPTO" : "核心行情",
+        type: "已内置",
+        builtin: true,
+      });
+    }
+  }
+
+  // 2. Curated Chinese/Global popular dictionary match
+  for (const [sym, label, exch, type, aliases] of POPULAR_SEARCH) {
+    if (sym.toLowerCase().includes(qLow) || label.toLowerCase().includes(qLow) || aliases.includes(qLow)) {
+      pushItem({
+        symbol: sym,
+        label,
+        long_name: label,
+        exchange: exch,
+        type,
+        builtin: false,
+      });
+    }
+  }
+
+  // 3. Smart A-share / HK numeric code expansion (e.g. "601318" -> "601318.SS", "9992" -> "9992.HK")
+  let yahooQuery = q;
+  if (/^\d{6}$/.test(q)) {
+    yahooQuery = q.startsWith("6") || q.startsWith("5") ? `${q}.SS` : `${q}.SZ`;
+  } else if (/^\d{4}$/.test(q)) {
+    yahooQuery = `${q}.HK`;
+  }
+
+  // 4. Live Yahoo Finance global symbol search
+  try {
+    const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(yahooQuery)}&quotesCount=10&newsCount=0&enableFuzzyQuery=true`;
+    const resp = await fetch(url, { headers: UA_HDR, signal: AbortSignal.timeout(5500) });
+    if (resp.ok) {
+      const json = await resp.json();
+      const allowedTypes = new Set(["EQUITY", "ETF", "INDEX", "CRYPTOCURRENCY", "FUTURE", "CURRENCY", "MUTUALFUND"]);
+      for (const row of json?.quotes || []) {
+        const sym = normalizeSymbol(row.symbol);
+        if (!sym || !isValidSymbol(sym)) continue;
+        if (row.quoteType && !allowedTypes.has(row.quoteType)) continue;
+        const builtinCfg = SYMBOL_MAP.get(sym);
+        const popCfg = POPULAR_MAP.get(sym);
+        pushItem({
+          symbol: sym,
+          label: (builtinCfg && builtinCfg[1]) || (popCfg && popCfg[1]) || row.shortname || row.longname || sym,
+          long_name: row.longname || row.shortname || sym,
+          exchange: row.exchDisp || row.exchange || "",
+          type: TYPE_ZH[row.quoteType] || row.quoteType || "标的",
+          builtin: Boolean(builtinCfg),
+        });
+      }
+    }
+  } catch {
+    // Graceful fallback to curated + direct probe below
+  }
+
+  // 5. Direct ticker validation fallback if exact ticker typed (e.g. CRWD, 688041.SS, 9992.HK)
+  const probeSym = normalizeSymbol(yahooQuery);
+  if (isValidSymbol(probeSym) && !seen.has(probeSym) && results.length < 3 && /^[A-Z0-9^]/.test(probeSym)) {
+    try {
+      const r0 = await fetchYahooChart(probeSym, "5d", "1d");
+      if (r0 && r0.meta && Number(r0.meta.regularMarketPrice) > 0) {
+        const m = r0.meta;
+        pushItem({
+          symbol: probeSym,
+          label: m.shortName || m.longName || probeSym,
+          long_name: m.longName || m.shortName || probeSym,
+          exchange: m.fullExchangeName || m.exchangeName || "",
+          type: TYPE_ZH[m.instrumentType] || "标的",
+          builtin: false,
+        });
+      }
+    } catch {}
+  }
+
+  // Exact ticker match floats to #1
+  results.sort((a, b) => {
+    const aEx = a.symbol === qUp || a.symbol === probeSym ? 0 : 1;
+    const bEx = b.symbol === qUp || b.symbol === probeSym ? 0 : 1;
+    return aEx - bEx;
+  });
+  return results.slice(0, 10);
+}
+
+async function fetchSparkSymbols(symList) {
+  if (!symList.length) return {};
+  const syms = encodeURIComponent(symList.join(","));
   const url = `https://query1.finance.yahoo.com/v8/finance/spark?symbols=${syms}&range=2d&interval=1h`;
   const resp = await fetch(url, { headers: UA_HDR, signal: AbortSignal.timeout(7000) });
   if (!resp.ok) return {};
@@ -357,11 +657,32 @@ async function fetchCryptoFng() {
   }
 }
 
+function parseSparkRow(sym, row, label, kind, dec, newsQ, onTape) {
+  if (!row) return null;
+  const closes = (Array.isArray(row.close) ? row.close : []).map(Number).filter((n) => Number.isFinite(n) && n > 0);
+  const price = Number(row.fulldayPrice || (closes.length ? closes[closes.length - 1] : 0));
+  const prev = Number(row.previousClose || row.chartPreviousClose || 0);
+  if (!Number.isFinite(price) || price <= 0) return null;
+  const d = dec !== null ? dec : inferDecimals(sym, price);
+  const pct = prev > 0 ? ((price - prev) / prev) * 100 : Number(row.fulldayChangePercent || 0);
+  return {
+    symbol: sym,
+    label,
+    kind,
+    price: roundNum(price, d),
+    decimals: d,
+    pct: roundNum(pct, 2),
+    spark: downsample(closes, d),
+    q: newsQ,
+    tape: Boolean(onTape),
+  };
+}
+
 async function buildLivePayload() {
   const batches = [];
-  for (let i = 0; i < SYMBOLS.length; i += 15) batches.push(SYMBOLS.slice(i, i + 15));
+  for (let i = 0; i < SYMBOLS.length; i += 15) batches.push(SYMBOLS.slice(i, i + 15).map((s) => s[0]));
   const [batchResults, cryptoFng] = await Promise.all([
-    Promise.allSettled(batches.map(fetchSparkBatch)),
+    Promise.allSettled(batches.map(fetchSparkSymbols)),
     fetchCryptoFng(),
   ]);
   const rawMap = {};
@@ -371,14 +692,8 @@ async function buildLivePayload() {
   const quotes = [];
   const bySym = {};
   for (const [sym, label, kind, dec, newsQ, onTape] of SYMBOLS) {
-    const row = rawMap[sym];
-    if (!row) continue;
-    const closes = (Array.isArray(row.close) ? row.close : []).map(Number).filter((n) => Number.isFinite(n) && n > 0);
-    const price = Number(row.fulldayPrice || (closes.length ? closes[closes.length - 1] : 0));
-    const prev = Number(row.previousClose || row.chartPreviousClose || 0);
-    if (!Number.isFinite(price) || price <= 0) continue;
-    const pct = prev > 0 ? ((price - prev) / prev) * 100 : Number(row.fulldayChangePercent || 0);
-    const item = { symbol: sym, label, kind, price: roundNum(price, dec), decimals: dec, pct: roundNum(pct, 2), spark: downsample(closes, dec), q: newsQ, tape: onTape };
+    const item = parseSparkRow(sym, rawMap[sym], label, kind, dec, newsQ, onTape);
+    if (!item) continue;
     quotes.push(item);
     bySym[sym] = item;
   }
@@ -398,29 +713,115 @@ async function buildLivePayload() {
   return { ok: true, updated_ts: Math.floor(now.getTime() / 1000), updated_hhmm: `${hh}:${mm}`, count: quotes.length, quotes, pulse };
 }
 
+async function buildExtraQuotes(extraSyms) {
+  const rawMap = await fetchSparkSymbols(extraSyms);
+  const out = [];
+  for (const sym of extraSyms) {
+    const pop = POPULAR_MAP.get(sym);
+    const label = (pop && pop[1]) || sym;
+    const newsQ = (pop && pop[1].split(" ")[0]) || sym;
+    const item = parseSparkRow(sym, rawMap[sym], label, inferKind(sym, ""), null, newsQ, false);
+    if (item) out.push(item);
+  }
+  return out;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const cors = getCorsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
+    const cache = caches.default;
 
     if (url.pathname === "/health" || url.pathname === "/") {
       return new Response(
-        JSON.stringify({ ok: true, service: "signal-brief-quotes", symbols: SYMBOLS.length, endpoints: ["/quotes", "/detail?symbol=<SYM>"] }),
+        JSON.stringify({
+          ok: true,
+          service: "signal-brief-quotes",
+          symbols: SYMBOLS.length,
+          endpoints: ["/quotes", "/search?q=<Q>", "/detail?symbol=<SYM>", "/history?symbol=<SYM>&range=3y|5y|max"],
+        }),
         { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", ...cors } }
       );
     }
 
+    if (url.pathname === "/search") {
+      const q = (url.searchParams.get("q") || "").trim().slice(0, 48);
+      if (!q) {
+        return new Response(JSON.stringify({ ok: true, query: "", results: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8", ...cors },
+        });
+      }
+      const sKey = new Request(`https://signal-brief-quotes.internal/search-v1/${encodeURIComponent(q.toLowerCase())}`, { method: "GET" });
+      const cached = await cache.match(sKey);
+      if (cached) {
+        const hh = new Headers(cached.headers);
+        Object.entries(cors).forEach(([k, v]) => hh.set(k, v));
+        hh.set("X-Search-Cache", "HIT");
+        return new Response(cached.body, { status: cached.status, headers: hh });
+      }
+      const results = await searchSymbols(q);
+      const body = JSON.stringify({ ok: true, query: q, count: results.length, results });
+      const cacheResp = new Response(body, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": `public, max-age=${SEARCH_TTL_SEC}, s-maxage=${SEARCH_TTL_SEC}`,
+        },
+      });
+      ctx.waitUntil(cache.put(sKey, cacheResp.clone()));
+      const outH = new Headers(cacheResp.headers);
+      Object.entries(cors).forEach(([k, v]) => outH.set(k, v));
+      outH.set("X-Search-Cache", "MISS");
+      return new Response(body, { status: 200, headers: outH });
+    }
+
+    if (url.pathname === "/history") {
+      const sym = normalizeSymbol(url.searchParams.get("symbol"));
+      const range = (url.searchParams.get("range") || "").trim().toLowerCase();
+      if (!isValidSymbol(sym)) {
+        return new Response(JSON.stringify({ error: "Invalid symbol" }), { status: 400, headers: { "Content-Type": "application/json", ...cors } });
+      }
+      if (!["3y", "5y", "max"].includes(range)) {
+        return new Response(JSON.stringify({ error: "Unsupported range (use 3y, 5y, or max)" }), { status: 400, headers: { "Content-Type": "application/json", ...cors } });
+      }
+      const hKey = new Request(`https://signal-brief-quotes.internal/history-v1/${encodeURIComponent(sym)}/${range}`, { method: "GET" });
+      const cached = await cache.match(hKey);
+      if (cached) {
+        const hh = new Headers(cached.headers);
+        Object.entries(cors).forEach(([k, v]) => hh.set(k, v));
+        hh.set("X-History-Cache", "HIT");
+        return new Response(cached.body, { status: cached.status, headers: hh });
+      }
+      const hist = await buildHistoryPayload(sym, range);
+      if (!hist) {
+        return new Response(JSON.stringify({ error: "Failed to fetch history" }), { status: 502, headers: { "Content-Type": "application/json", ...cors } });
+      }
+      const body = JSON.stringify(hist);
+      const cacheResp = new Response(body, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": `public, max-age=${HISTORY_TTL_SEC}, s-maxage=${HISTORY_TTL_SEC}`,
+        },
+      });
+      ctx.waitUntil(cache.put(hKey, cacheResp.clone()));
+      const outH = new Headers(cacheResp.headers);
+      Object.entries(cors).forEach(([k, v]) => outH.set(k, v));
+      outH.set("X-History-Cache", "MISS");
+      return new Response(body, { status: 200, headers: outH });
+    }
+
     if (url.pathname === "/detail") {
-      const sym = (url.searchParams.get("symbol") || "").trim();
-      if (!SYMBOL_MAP.has(sym)) {
-        return new Response(JSON.stringify({ error: "Unsupported symbol" }), {
+      const sym = normalizeSymbol(url.searchParams.get("symbol"));
+      if (!isValidSymbol(sym)) {
+        return new Response(JSON.stringify({ error: "Invalid symbol" }), {
           status: 400,
           headers: { "Content-Type": "application/json", ...cors },
         });
       }
-      const cache = caches.default;
-      const dKey = new Request(`https://signal-brief-quotes.internal/detail-v2/${encodeURIComponent(sym)}`, { method: "GET" });
+      const dKey = new Request(`https://signal-brief-quotes.internal/detail-v3/${encodeURIComponent(sym)}`, { method: "GET" });
       const cached = await cache.match(dKey);
       if (cached) {
         const hh = new Headers(cached.headers);
@@ -432,8 +833,8 @@ export default {
       const detail = await buildDetailPayload(sym);
       console.log(JSON.stringify({ event: "detail_refresh", symbol: sym, ok: Boolean(detail), ms: Date.now() - t0 }));
       if (!detail) {
-        return new Response(JSON.stringify({ error: "Failed to fetch symbol history" }), {
-          status: 502,
+        return new Response(JSON.stringify({ error: "Symbol not found or history unavailable" }), {
+          status: 404,
           headers: { "Content-Type": "application/json", ...cors },
         });
       }
@@ -457,33 +858,64 @@ export default {
     }
 
     const forceFresh = url.searchParams.get("force") === "1";
+    const extraRaw = (url.searchParams.get("extra") || "").trim();
+    const extraSyms = [...new Set(extraRaw.split(",").map(normalizeSymbol).filter((s) => isValidSymbol(s) && !SYMBOL_MAP.has(s)))].slice(0, 15);
+
     const cacheKey = new Request("https://signal-brief-quotes.internal/quotes-v1", { method: "GET" });
-    const cache = caches.default;
+    let basePayload = null;
+    let cacheState = "MISS";
     if (!forceFresh) {
       const cached = await cache.match(cacheKey);
       if (cached) {
-        const hitHeaders = new Headers(cached.headers);
-        Object.entries(cors).forEach(([k, v]) => hitHeaders.set(k, v));
-        hitHeaders.set("X-Quotes-Cache", "HIT");
-        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+        basePayload = await cached.json();
+        cacheState = "HIT";
+      }
+    }
+    if (!basePayload) {
+      const t0 = Date.now();
+      basePayload = await buildLivePayload();
+      console.log(JSON.stringify({ event: "quotes_refresh", count: basePayload.count, ms: Date.now() - t0 }));
+      if (basePayload.count > 0) {
+        const cacheResp = new Response(JSON.stringify(basePayload), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": `public, max-age=${CACHE_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}`,
+          },
+        });
+        ctx.waitUntil(cache.put(cacheKey, cacheResp));
       }
     }
 
-    const t0 = Date.now();
-    const payload = await buildLivePayload();
-    console.log(JSON.stringify({ event: "quotes_refresh", count: payload.count, ms: Date.now() - t0 }));
-    const body = JSON.stringify(payload);
-    const cacheResp = new Response(body, {
-      status: payload.count > 0 ? 200 : 502,
+    let extraQuotes = [];
+    if (extraSyms.length) {
+      const exKey = new Request(`https://signal-brief-quotes.internal/extra-v1/${encodeURIComponent([...extraSyms].sort().join(","))}`, { method: "GET" });
+      let hit = !forceFresh ? await cache.match(exKey) : null;
+      if (hit) {
+        extraQuotes = await hit.json();
+      } else {
+        extraQuotes = await buildExtraQuotes(extraSyms);
+        if (extraQuotes.length) {
+          ctx.waitUntil(cache.put(exKey, new Response(JSON.stringify(extraQuotes), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": `public, max-age=${CACHE_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}`,
+            },
+          })));
+        }
+      }
+    }
+
+    const finalPayload = extraQuotes.length ? { ...basePayload, extra_quotes: extraQuotes } : basePayload;
+    return new Response(JSON.stringify(finalPayload), {
+      status: basePayload.count > 0 ? 200 : 502,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": payload.count > 0 ? `public, max-age=${CACHE_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}` : "no-store",
+        "Cache-Control": basePayload.count > 0 ? `public, max-age=${CACHE_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}` : "no-store",
+        "X-Quotes-Cache": cacheState,
+        ...cors,
       },
     });
-    if (payload.count > 0) ctx.waitUntil(cache.put(cacheKey, cacheResp.clone()));
-    const outHeaders = new Headers(cacheResp.headers);
-    Object.entries(cors).forEach(([k, v]) => outHeaders.set(k, v));
-    outHeaders.set("X-Quotes-Cache", "MISS");
-    return new Response(body, { status: cacheResp.status, headers: outHeaders });
   },
 };
