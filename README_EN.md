@@ -23,13 +23,13 @@
 
 <table>
   <tr>
-    <td width="66%" valign="top">
-      <img src="./docs/screenshots/asset-intelligence-drawer.png" alt="Slide-Over Asset Intelligence Drawer with interactive chart and technicals" />
-      <p align="center"><sub><strong>Slide-Over Asset Intelligence Drawer</strong>: <code>1M–MAX</code> charts, MA20/50/200, RSI(14), MACD, 52W range, AI attribution & matched news</sub></p>
+    <td width="76%" valign="top">
+      <img src="./docs/screenshots/asset-intelligence-drawer.png" alt="Slide-Over Asset Intelligence Drawer with 8 timeframes, benchmark compare overlay and technicals" />
+      <p align="center"><sub><strong>Slide-Over Asset Intelligence Drawer</strong>: <code>1M–MAX</code> charts, normalized benchmark compare (Alpha), <code>MA20/50/200</code>, <code>RSI(14)</code>, <code>MACD</code>, AI attribution & matched news</sub></p>
     </td>
-    <td width="34%" valign="top">
-      <img src="./docs/screenshots/mobile-reading.png" alt="Responsive Mobile Reading View" />
-      <p align="center"><sub><strong>Zero-Overflow Mobile View</strong>: Cross-lingual coverage bars, Semafor splits & audio dock</sub></p>
+    <td width="24%" valign="top" align="center">
+      <img src="./docs/screenshots/mobile-reading.png" alt="Responsive Mobile Reading View" width="165" />
+      <p align="center"><sub><strong>Zero-Overflow Mobile View</strong>: Cross-lingual bars & audio dock</sub></p>
     </td>
   </tr>
 </table>
