@@ -34,6 +34,7 @@ jobs:
             ~/.cache/daily_brief_trans_cache.json
             ~/.cache/daily_brief_feed_cache.json
             ~/.cache/daily_brief_market_cache.json
+            ~/.cache/daily_brief_img_cache.json
             dist/data/archive
           key: signal-brief-state-${{ github.run_id }}
           restore-keys: |
@@ -54,6 +55,7 @@ jobs:
           [ -f ~/.cache/daily_brief_trans_cache.json ] || echo '{}' > ~/.cache/daily_brief_trans_cache.json
           [ -f ~/.cache/daily_brief_feed_cache.json ] || echo '{}' > ~/.cache/daily_brief_feed_cache.json
           [ -f ~/.cache/daily_brief_market_cache.json ] || echo '{}' > ~/.cache/daily_brief_market_cache.json
+          [ -f ~/.cache/daily_brief_img_cache.json ] || echo '{}' > ~/.cache/daily_brief_img_cache.json
           python3 brief_runner/daily_brief.py \
             --no-seen \
             --feeds brief_runner/feeds.json \
@@ -81,6 +83,7 @@ jobs:
             ~/.cache/daily_brief_trans_cache.json
             ~/.cache/daily_brief_feed_cache.json
             ~/.cache/daily_brief_market_cache.json
+            ~/.cache/daily_brief_img_cache.json
             dist/data/archive
           key: signal-brief-state-${{ github.run_id }}
 
