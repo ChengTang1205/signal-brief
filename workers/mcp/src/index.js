@@ -425,11 +425,39 @@ export default {
           service: "signal-brief-mcp",
           protocol: PROTOCOL_VERSION,
           endpoint: `${url.origin}/mcp`,
+          server_card: `${url.origin}/.well-known/mcp/server-card.json`,
           tools: TOOLS.map((t) => t.name),
           site_base_url: siteBase,
         }),
         { status: 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } }
       );
+    }
+
+    if ((url.pathname === "/.well-known/mcp/server-card.json" || url.pathname === "/.well-known/mcp.json") && request.method === "GET") {
+      const card = {
+        schema_version: "1.0",
+        serverInfo: {
+          name: "signal-brief-mcp",
+          title: "Signal Brief · 信号早报",
+          version: "2.0.0",
+          description: "Zero-auth read-only Remote MCP server for real-time 104-source bilingual (CN/EN) global news, 45-asset live market pulse, global stock/ETF search, technical indicators (MA/RSI/MACD/52W/YTD), 7-day entity timelines & macro catalysts.",
+        },
+        protocolVersion: PROTOCOL_VERSION,
+        transport: {
+          type: "streamable-http",
+          endpoint: `${url.origin}/mcp`,
+        },
+        authentication: { required: false },
+        homepage: `${siteBase}/`,
+        repository: "https://github.com/ChengTang1205/signal-brief",
+        license: "MIT",
+        capabilities: { tools: { listChanged: false } },
+        tools: TOOLS,
+      };
+      return new Response(JSON.stringify(card, null, 2), {
+        status: 200,
+        headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" },
+      });
     }
 
     if (url.pathname === "/mcp" && request.method === "POST") {

@@ -1,0 +1,25 @@
+name: Bug 反馈 / Report a Bug
+description: 反馈网页交互、行情技术指标、翻译质量或 MCP 接口异常
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题模块 / Component
+      options:
+        - 主站前端 UI / 交互
+        - 全球行情 / 走势图 / 搜股自选
+        - AI 追问 / 自选简报
+        - 双人播客 / RSS
+        - Remote MCP Server
+        - 自部署 / GitHub Actions
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 复现步骤与现象 / Steps to reproduce
+      placeholder: 请描述你点击了什么、看到了什么报错，以及使用的设备/浏览器
+    validations:
+      required: true
