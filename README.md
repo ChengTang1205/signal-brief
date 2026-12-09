@@ -25,13 +25,13 @@
 
 <table>
   <tr>
-    <td width="66%" valign="top">
-      <img src="./docs/screenshots/asset-intelligence-drawer.png" alt="标的侧滑情报抽屉：多周期交互式走势、MA20 均线、52 周分位与技术仪表盘" />
-      <p align="center"><sub><strong>标的侧滑情报抽屉</strong>：点击任意标的即看 <code>1M / 3M / 6M / YTD / 1Y / 3Y / 5Y / 全部</code> 走势、MA/RSI/MACD、AI 涨跌归因与相关新闻</sub></p>
+    <td width="76%" valign="top">
+      <img src="./docs/screenshots/asset-intelligence-drawer.png" alt="标的侧滑情报抽屉：8 周期交互走势、个股 vs 大盘叠加对比、MA20 均线与 52 周分位" />
+      <p align="center"><sub><strong>标的侧滑情报抽屉</strong>：点击任意标的即看 <code>1M–全部(MAX)</code> 走势、个股 vs 大盘叠加对比（Alpha）、<code>MA20/50/200</code>、<code>RSI/MACD</code>、AI 涨跌归因与相关新闻</sub></p>
     </td>
-    <td width="34%" valign="top">
-      <img src="./docs/screenshots/mobile-reading.png" alt="移动端阅读体验：跨语种覆盖条、核心影响与多源视角" />
-      <p align="center"><sub><strong>移动端零溢出适配</strong>：单手流畅晨读、双人通勤播客与可折叠设置面板</sub></p>
+    <td width="24%" valign="top" align="center">
+      <img src="./docs/screenshots/mobile-reading.png" alt="移动端阅读体验：跨语种覆盖条、核心影响与多源视角" width="165" />
+      <p align="center"><sub><strong>移动端零溢出适配</strong>：单手晨读与双人通勤播客</sub></p>
     </td>
   </tr>
 </table>
