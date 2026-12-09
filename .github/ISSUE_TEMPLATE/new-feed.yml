@@ -1,0 +1,44 @@
+name: 推荐优质 RSS 信源 / Submit a Feed
+description: 推荐新的高质量中/英文一手媒体、博客或财经科技 RSS 源
+title: "[Feed] "
+labels: ["feed-suggestion"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 信源名称 / Source Name
+      placeholder: 例如：Stratechery / 财新网 / SemiAnalysis
+    validations:
+      required: true
+  - type: input
+    id: rss_url
+    attributes:
+      label: RSS / Atom 地址
+      placeholder: https://example.com/feed.xml
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 所属频道 / Vertical
+      options:
+        - finance (金融宏观)
+        - ai_tech (AI科技)
+        - ev_auto (新能源智驾)
+        - dev_sec (开发安全)
+        - startup (创投出海)
+        - world (全球要闻)
+        - science (科学医药)
+        - crypto (Web3加密)
+        - cn (中文商业)
+        - gadgets (数码效率)
+        - gaming (游戏影音)
+        - health (健康长寿)
+        - sports (体育焦点)
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 推荐理由 / Why this source?
+      placeholder: 简述该信源的一手价值与差异化视角

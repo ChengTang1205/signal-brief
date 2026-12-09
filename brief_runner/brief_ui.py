@@ -4375,10 +4375,11 @@ def render_brief_html(payload: dict, *, show_hub_nav: bool = False, standalone_a
         if standalone_app
         else ""
     )
+    cf_wa_tok = os.environ.get("CF_WEB_ANALYTICS_TOKEN", "").strip()
     cf_beacon = (
-        '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
-        'data-cf-beacon=\'{"token": "789d6f52c3f941ab9236ce8737907ff2"}\'></script>\n'
-        if standalone_app
+        f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+        f'data-cf-beacon=\'{{"token": "{cf_wa_tok}"}}\'></script>\n'
+        if (standalone_app and cf_wa_tok)
         else ""
     )
     app_link_item = (
