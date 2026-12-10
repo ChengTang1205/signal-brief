@@ -12,11 +12,13 @@ permissions:
 
 concurrency:
   group: "signal-brief-deploy"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy_pages: ${{ steps.pages.outputs.enabled }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -26,6 +28,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Test brief generation and podcast archive behavior
+        run: python3 -m unittest discover -s tests
 
       - name: Restore caches & 7-day archive
         uses: actions/cache/restore@v4
@@ -43,11 +48,12 @@ jobs:
       - name: Install runtime dependencies
         run: python3 -m pip install --quiet opencc-python-reimplemented edge-tts
 
-      - name: Build 104-feed bilingual brief, dual-host podcast MP3 & SEO static pages
+      - name: Build bilingual brief, dual-host podcast MP3 & SEO static pages
         env:
           TZ: Asia/Shanghai
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           SITE_BASE_URL: ${{ vars.SITE_BASE_URL || '' }}
+          PODCAST_ARCHIVE_ORIGIN: ${{ vars.PODCAST_ARCHIVE_ORIGIN || '' }}
           TELEGRAM_CHANNEL_URL: ${{ vars.TELEGRAM_CHANNEL_URL || '' }}
           PODCAST_OWNER_EMAIL: ${{ vars.PODCAST_OWNER_EMAIL || '' }}
           CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN || '' }}
@@ -113,16 +119,40 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=signal-brief --branch=main --commit-dirty=true
 
+      - name: Check GitHub Pages publishing source
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          response="$RUNNER_TEMP/brief-pages.json"
+          status=$(curl --silent --show-error --retry 3 --output "$response" --write-out '%{http_code}' \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          case "$status" in
+            200) enabled=$(jq -er '.build_type' "$response") ;;
+            404) enabled=disabled ;;
+            *) echo "::error::Could not check GitHub Pages configuration (HTTP $status)"; exit 1 ;;
+          esac
+          if [[ "$enabled" == workflow ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "GitHub Pages publishing source is $enabled. Skipping GitHub Pages deployment."
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup GitHub Pages
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload GitHub Pages artifact
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: "dist"
 
   deploy:
     needs: build
+    if: needs.build.outputs.deploy_pages == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

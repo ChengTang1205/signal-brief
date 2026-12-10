@@ -85,6 +85,10 @@ python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o d
 python3 -m http.server 8000 -d dist
 ```
 
+For self-hosting, set the `SITE_BASE_URL` Actions variable to your own public site URL. Leave `PODCAST_ARCHIVE_ORIGIN` empty for the first release. Once your first episode is live, you can set it to the full URL of the directory containing your published `podcast.xml`. The build can then restore earlier recordings if its cache is lost.
+
+The first successful recording from 08:00 Hong Kong time becomes that day’s episode. Its RSS title, notes and audio URL stay fixed as the news site updates. The legacy `data/daily_brief.mp3` URL always serves the latest available recording.
+
 ## License
 
 MIT License — see [LICENSE](./LICENSE).
