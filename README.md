@@ -128,7 +128,10 @@ python3 -m http.server 8000 -d dist
    - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`（可选）：启用每 30 分钟多源突发快讯 + 每日 08:30 晨报图文与双人 MP3 语音推送
    - `FEISHU_WEBHOOK_URL` / `WECOM_WEBHOOK_URL`（可选）：飞书 / 企业微信晨报卡片推送
    - Variables：`SITE_BASE_URL`（绑定独立域名时一键替换全站链接）、`TELEGRAM_CHANNEL_URL`、`PODCAST_OWNER_EMAIL`
+   - 自托管播客时，将 `SITE_BASE_URL` 设为自己的公开站点地址。首次发布时留空 `PODCAST_ARCHIVE_ORIGIN`。第一期上线后，可将这个 Actions 变量设为自己站点上 `podcast.xml` 所在目录的完整网址，让构建在缓存丢失时从已发布站点恢复往期音频。
 3. 手动触发一次 `Actions → Build & Deploy Signal Brief`，约 1 分钟即可上线！
+
+香港时间每天 08:00 起，首个成功合成的版本成为当日播客。RSS 中每期的音频地址、标题和提要随该期保存，之后的网页刷新会继续更新文字新闻。`data/daily_brief.mp3` 始终指向最近一期录音。
 
 ### 3. 可选：部署 4 个 Cloudflare Workers（零成本 Free Plan 即可运行）
 - `workers/quotes/` — 60 秒实时 45 标的报价、全球搜股 `/search`、1Y 技术指标 `/detail` 与 `3Y/5Y/MAX` 历史 `/history`（零外部密钥，直接 `wrangler deploy`）
