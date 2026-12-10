@@ -9,6 +9,7 @@
 [![Live Demo](https://img.shields.io/badge/在线体验-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-免费直连_7_工具-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
 [![Podcast](https://img.shields.io/badge/双人AI播客-podcast.xml-059669?style=for-the-badge)](https://signal-brief-e8i.pages.dev/podcast.xml)
+[![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-官方已上架-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
 [简体中文](./README.md) · [English](./README_EN.md) · [每日静态归档](https://signal-brief-e8i.pages.dev/daily/index.html) · [每周精选周刊](https://signal-brief-e8i.pages.dev/weekly/index.html) · [邮件晨报样式预览](https://signal-brief-subscribe.signal-brief-ctang.workers.dev/preview)
@@ -67,7 +68,7 @@
 
 ## 公开只读 Remote MCP Server（1 行接入你的 AI Agent）
 
-想让 **Claude Desktop / Cursor / OpenClaw / Cherry Studio / Antigravity** 一句话同时查 **104 源跨语种全球新闻 + 45 核心资产实时行情 + 全球任意股票技术指标（MA/RSI/MACD/52W/YTD）**？无需 API Key，直接复制配置：
+想让 **Claude Desktop / Cursor / OpenClaw / Cherry Studio / Antigravity** 一句话同时查 **116 源跨语种全球新闻 + 45 核心资产实时行情 + 全球任意股票技术指标（MA/RSI/MACD/52W/YTD）**？无需 API Key，直接复制配置：
 
 ```json
 {
@@ -94,7 +95,7 @@
 
 ```mermaid
 flowchart LR
-  A["104 个中英文一手源<br/>RSS + GitHub Trending + HF Papers"] --> B["GitHub Actions (每 30 分钟)<br/>跨语种去重 · OpenCC · 增量精译 · 封面提取"]
+  A["116 个中英文一手源<br/>RSS + 深度长文 + GitHub + HF Papers"] --> B["GitHub Actions (每 30 分钟)<br/>跨语种去重 · OpenCC · 增量精译 · 多期播客归档"]
   B --> C["双人对话 MP3 (edge-tts)<br/>+ 1400×1400 播客封面"]
   B --> D["静态 PWA + SEO 引擎<br/>/daily/ · /weekly/ · /topic/ · RSS · Sitemap"]
   D --> E["Cloudflare Pages / GitHub Pages<br/>全球边缘分发"]
