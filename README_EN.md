@@ -7,6 +7,7 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-7_Read--Only_Tools-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
 [![Podcast RSS](https://img.shields.io/badge/AI_Podcast-podcast.xml-059669?style=for-the-badge)](https://signal-brief-e8i.pages.dev/podcast.xml)
+[![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-Live-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
 [简体中文](./README.md) · [English](./README_EN.md)
@@ -52,7 +53,7 @@
 
 ## Public Read-Only Remote MCP Server (7 Tools, Zero API Key)
 
-Connect Claude Desktop, Cursor, OpenClaw, or any MCP client directly to Signal Brief's live 104-source news feed, 45-asset quotes, global ticker search, and technical indicators:
+Connect Claude Desktop, Cursor, OpenClaw, or any MCP client directly to Signal Brief's live 116-source news feed, 45-asset quotes, global ticker search, and technical indicators:
 
 ```json
 {

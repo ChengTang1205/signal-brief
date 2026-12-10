@@ -97,7 +97,7 @@ const TOOLS = [
   {
     name: "get_asset_technicals",
     description:
-      "Get live price, daily change, 52-week range & percentile, multi-horizon returns (1W/1M/3M/6M/YTD/1Y), technical indicators (MA20/MA50/MA200 & distances, RSI(14), MACD(12,26,9), 20-day annualized volatility, composite Chinese technical verdict), and matched today's news from 104 sources for any global ticker (e.g. 'NVDA', '0700.HK', '600519.SS', 'PDD', 'BTC-USD').",
+      "Get live price, daily change, 52-week range & percentile, multi-horizon returns (1W/1M/3M/6M/YTD/1Y), technical indicators (MA20/MA50/MA200 & distances, RSI(14), MACD(12,26,9), 20-day annualized volatility, composite Chinese technical verdict), and matched today's news from 116 sources for any global ticker (e.g. 'NVDA', '0700.HK', '600519.SS', 'PDD', 'BTC-USD').",
     annotations: { readOnlyHint: true, openWorldHint: true },
     inputSchema: {
       type: "object",
@@ -440,7 +440,7 @@ export default {
           name: "signal-brief-mcp",
           title: "Signal Brief · 信号早报",
           version: "2.0.0",
-          description: "Zero-auth read-only Remote MCP server for real-time 104-source bilingual (CN/EN) global news, 45-asset live market pulse, global stock/ETF search, technical indicators (MA/RSI/MACD/52W/YTD), 7-day entity timelines & macro catalysts.",
+          description: "Zero-auth read-only Remote MCP server for real-time 116-source bilingual (CN/EN) global news, 45-asset live market pulse, global stock/ETF search, technical indicators (MA/RSI/MACD/52W/YTD), 7-day entity timelines & macro catalysts.",
         },
         protocolVersion: PROTOCOL_VERSION,
         transport: {
