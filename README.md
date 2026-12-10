@@ -8,6 +8,7 @@
 
 [![Live Demo](https://img.shields.io/badge/在线体验-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-免费直连_7_工具-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
+[![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-已收录-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
 [![Podcast](https://img.shields.io/badge/双人AI播客-podcast.xml-059669?style=for-the-badge)](https://signal-brief-e8i.pages.dev/podcast.xml)
 [![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-官方已上架-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
