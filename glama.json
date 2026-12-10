@@ -4,7 +4,7 @@
     "ChengTang1205"
   ],
   "name": "signal-brief-mcp",
-  "description": "Free read-only Remote MCP server delivering 104-source bilingual (CN/EN) deduplicated global news, 45-asset live market pulse, global stock/ETF search, technical indicators (MA/RSI/MACD/52W/YTD), 7-day entity timelines & macro catalyst calendar.",
+  "description": "Free read-only Remote MCP server delivering 116-source bilingual (CN/EN) deduplicated global news, 45-asset live market pulse, global stock/ETF search, technical indicators (MA/RSI/MACD/52W/YTD), 7-day entity timelines & macro catalyst calendar.",
   "homepage": "https://signal-brief-e8i.pages.dev/",
   "remote": {
     "transport": "streamable-http",
