@@ -2165,11 +2165,22 @@ def write_seo_static_bundle(
                 "count": 0,
             }
 
+    # A deployment restores the committed version of each dated issue. Do not
+    # replace it from the mutable seven-day cache (the live homepage still updates).
+    freeze = os.environ.get("SIGNAL_BRIEF_FREEZE_DAILY_ARCHIVE") == "1"
+    frozen_dates = {
+        stamp for stamp in perm_meta
+        if freeze and (daily_dir / f"{stamp}.html").is_file()
+        and (en_daily_dir / f"{stamp}.html").is_file()
+        and (og_daily_dir / f"{stamp}.png").is_file()
+    }
     fresh_dates = sorted(arch_payloads.keys(), reverse=True)
     all_perm_dates = sorted(set(perm_meta.keys()) | set(fresh_dates), reverse=True)
     og_count = 0
 
     for dt in fresh_dates:
+        if dt in frozen_dates:
+            continue
         p = arch_payloads[dt]
         dig = p.get("daily_digest") if isinstance(p.get("daily_digest"), dict) else {}
         evs = p.get("events") or []

@@ -16,6 +16,11 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     outputs:
       deploy_pages: ${{ steps.pages.outputs.enabled }}
@@ -24,6 +29,15 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out durable public daily archive
+        uses: actions/checkout@v4
+        with:
+          ref: daily-archive
+          path: .daily-archive-state
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -45,12 +59,16 @@ jobs:
           restore-keys: |
             signal-brief-state-
 
+      - name: Restore historical editions (independent of cache)
+        run: python3 brief_runner/daily_archive_state.py restore --state-dir .daily-archive-state
+
       - name: Install runtime dependencies
         run: python3 -m pip install --quiet opencc-python-reimplemented edge-tts
 
       - name: Build bilingual brief, dual-host podcast MP3 & SEO static pages
         env:
           TZ: Asia/Shanghai
+          SIGNAL_BRIEF_FREEZE_DAILY_ARCHIVE: '1'
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           SITE_BASE_URL: ${{ vars.SITE_BASE_URL || '' }}
           PODCAST_ARCHIVE_ORIGIN: ${{ vars.PODCAST_ARCHIVE_ORIGIN || '' }}
@@ -71,6 +89,20 @@ jobs:
             --feed-cache ~/.cache/daily_brief_feed_cache.json \
             --app-dir dist \
             -o dist/full.html
+
+      - name: Validate and retain new public editions before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_TERMINAL_PROMPT: '0'
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL || '' }}
+        run: |
+          python3 brief_runner/daily_archive_state.py save --state-dir .daily-archive-state
+          cd .daily-archive-state
+          git add -- daily en/daily og/daily
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Archive public daily editions"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/daily-archive
+          fi
 
       - name: Optional Telegram Breaking Multi-Source Alert
         env:
