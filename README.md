@@ -6,7 +6,8 @@
 
 *Yahoo Finance × Financial Times × Ground News × Semafor：免登录开箱即用，3 分钟晨读全球要闻、查任意美/港/A股 8 周期走势与技术面，并一键接入 Claude / Cursor 的 7 工具公开 Remote MCP*
 
-[![Live Demo](https://img.shields.io/badge/在线体验-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
+[![Live Demo](https://img.shields.io/badge/在线体验_中文版-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
+[![English UI](https://img.shields.io/badge/Live_Demo-English_UI-1D4ED8?style=for-the-badge)](https://signal-brief-e8i.pages.dev/?lang=en)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-免费直连_7_工具-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
 [![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-已收录-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
 [![Podcast](https://img.shields.io/badge/双人AI播客-podcast.xml-059669?style=for-the-badge)](https://signal-brief-e8i.pages.dev/podcast.xml)
@@ -16,7 +17,13 @@
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chengtang1205-signal-brief-e910ef23/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chengtang1205-signal-brief-e910ef23)
 [![Signal Brief MCP connector](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief)
 
-[简体中文](./README.md) · [English](./README_EN.md) · [每日静态归档](https://signal-brief-e8i.pages.dev/daily/index.html) · [每周精选周刊](https://signal-brief-e8i.pages.dev/weekly/index.html) · [邮件晨报样式预览](https://signal-brief-subscribe.signal-brief-ctang.workers.dev/preview)
+[简体中文](./README.md) · [English](./README_EN.md) · [45 标的百科](https://signal-brief-e8i.pages.dev/asset/) · [每日静态归档](https://signal-brief-e8i.pages.dev/daily/index.html) · [每周精选周刊](https://signal-brief-e8i.pages.dev/weekly/index.html) · [实时 SVG 挂件](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
+
+<br />
+
+[![Signal Brief Live Global Markets & AI Pulse](https://signal-brief-e8i.pages.dev/widgets/pulse.svg)](https://signal-brief-e8i.pages.dev/)
+
+<sub>↑ 每 30 分钟自动刷新的实时行情与早报 SVG 挂件 — <a href="https://signal-brief-e8i.pages.dev/widgets/">1 行 Markdown 免费嵌入你的 GitHub 主页 / 博客 / Obsidian</a></sub>
 
 <br />
 

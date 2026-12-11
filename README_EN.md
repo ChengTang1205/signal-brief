@@ -4,7 +4,8 @@
 
 **Zero-server-cost, 30-minute real-time bilingual (CN/EN) AI news terminal, global multi-asset technicals workbench, dual-host podcast & 7-tool public Remote MCP server**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
+[![Live Demo EN](https://img.shields.io/badge/Live_Demo-English_UI-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/?lang=en)
+[![Live Demo CN](https://img.shields.io/badge/中文版-signal--brief--e8i.pages.dev-1D4ED8?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-7_Read--Only_Tools-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
 [![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-Listed-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
 [![Signal Brief MCP connector](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief)
@@ -12,7 +13,13 @@
 [![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-Live-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
-[简体中文](./README.md) · [English](./README_EN.md)
+[简体中文](./README.md) · [English](./README_EN.md) · [45 Core Assets](https://signal-brief-e8i.pages.dev/asset/) · [Live SVG Widgets](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
+
+<br />
+
+[![Signal Brief Live Global Markets & AI Pulse](https://signal-brief-e8i.pages.dev/widgets/pulse.svg)](https://signal-brief-e8i.pages.dev/?lang=en)
+
+<sub>↑ Auto-updated every 30 minutes — <a href="https://signal-brief-e8i.pages.dev/widgets/">Embed this live SVG pulse card into your GitHub Profile, blog, or Obsidian in 1 line</a></sub>
 
 <br />
 
