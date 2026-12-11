@@ -4,10 +4,6 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
-  # Temporary trigger for the one-off cover release.
-  push:
-    branches: [main]
-    paths: ['.github/workflows/update-brief.yml']
 
 permissions:
   contents: read
@@ -77,7 +73,6 @@ jobs:
             -o dist/full.html
 
       - name: Optional Telegram Breaking Multi-Source Alert
-        if: github.event_name != 'push'
         env:
           TZ: Asia/Shanghai
           SITE_BASE_URL: ${{ vars.SITE_BASE_URL || '' }}
@@ -101,7 +96,6 @@ jobs:
           key: signal-brief-state-${{ github.run_id }}
 
       - name: Optional 08:30 Morning Push (Telegram Text + MP3 Audio / Feishu / WeCom)
-        if: github.event_name != 'push'
         env:
           TZ: Asia/Shanghai
           SITE_BASE_URL: ${{ vars.SITE_BASE_URL || '' }}
