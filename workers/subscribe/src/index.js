@@ -13,7 +13,7 @@
  *   GET  /stats/data           -> Protected JSON metrics API for /stats (requires STATS_ADMIN_KEY)
  *
  * Scheduled Cron:
- *   0 0 * * * (08:00 GMT+8)    -> Sends Morning Brief email via Resend & prunes >90d analytics logs
+ *   Every 15 minutes, 08:00–12:00 HKT: deliver today's published Morning Brief in bounded batches.
  */
 
 import {
@@ -229,7 +229,7 @@ function renderEmailHtml(payload, { siteBase, unsubUrl, topicsStr = "all" }) {
 </html>`;
 }
 
-async function sendResendEmail(env, { to, subject, html }) {
+async function sendResendEmail(env, { to, subject, html, requestBody, idempotencyKey }) {
   const apiKey = String(env.RESEND_API_KEY || "").trim();
   if (!apiKey) return { ok: false, skipped: true, error: "RESEND_API_KEY not configured" };
   const from = String(env.FROM_EMAIL || "信号早报 <brief@resend.dev>").trim();
@@ -238,8 +238,10 @@ async function sendResendEmail(env, { to, subject, html }) {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
-    body: JSON.stringify({ from, to: [to], subject, html }),
+    signal: AbortSignal.timeout(8000),
+    body: requestBody || JSON.stringify({ from, to: [to], subject, html }),
   });
   if (!resp.ok) {
     const errText = await resp.text().catch(() => "");
@@ -251,53 +253,112 @@ async function sendResendEmail(env, { to, subject, html }) {
 
 async function fetchLatestBrief(env) {
   const base = String(env.SITE_BASE_URL || "https://signal-brief-e8i.pages.dev").replace(/\/$/, "");
-  const r = await fetch(`${base}/data/latest.json?_cb=${Date.now()}`, { cf: { cacheTtl: 60 } });
+  const r = await fetch(`${base}/data/latest.json?_cb=${Date.now()}`, { cf: { cacheTtl: 60 }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`Failed to fetch latest.json (${r.status})`);
   return await r.json();
 }
 
-async function dispatchMorningDigest(env, workerOrigin, { force = false } = {}) {
-  const apiKey = String(env.RESEND_API_KEY || "").trim();
-  if (!apiKey) {
-    console.log(JSON.stringify({ event: "digest_skipped", reason: "RESEND_API_KEY not set" }));
+const DIGEST_BATCH_SIZE = 16; // Keep DB/subrequest counts bounded on the existing plan.
+const MAX_ATTEMPTS = 3;
+const LEASE_MS = 2 * 60 * 1000;
+const RETRY_DELAY_MS = 10 * 60 * 1000;
+function hktDate(ms = Date.now()) {
+  const instant = new Date(ms + 8 * 3600000);
+  return Number.isFinite(instant.getTime()) ? instant.toISOString().slice(0, 10) : null;
+}
+
+function isEditionReady(payload, today) {
+  return payload?.date === today && Array.isArray(payload.events) && payload.events.length > 0 &&
+    payload.dated_edition_available === true && payload.publication_health?.archive_eligible === true &&
+    Number.isFinite(payload.generated_ts) && hktDate(payload.generated_ts * 1000) === today;
+}
+
+async function dispatchMorningDigest(env, workerOrigin, { expectedDate = hktDate() } = {}) {
+  if (!String(env.RESEND_API_KEY || "").trim()) {
     return { ok: true, skipped: true, sent: 0, failed: 0, reason: "RESEND_API_KEY not configured" };
   }
-  const payload = await fetchLatestBrief(env);
-  const dateStr = payload.date || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
-  const headline = (payload.daily_digest && payload.daily_digest.headline) || "今日全球高信号热点早报";
-  const subject = `⚡ 信号早报 · ${dateStr} | ${headline}`;
+  if (expectedDate !== hktDate()) {
+    return { ok: true, skipped: true, sent: 0, failed: 0, reason: "Scheduled edition is not today in HKT" };
+  }
+  // A legacy success remains delivered after migration. Retain older ledger rows,
+  // but clear persisted request bodies for expired leases/retries.
+  await env.DB.prepare(
+    "UPDATE digest_deliveries SET request_body = NULL, status = 'failed', lease_token = NULL " +
+    "WHERE request_body IS NOT NULL AND (edition_date < ? OR (edition_date = ? AND attempts >= ? AND next_attempt_ms <= ?))"
+  ).bind(expectedDate, expectedDate, MAX_ATTEMPTS, Date.now()).run();
+  let payload;
+  try {
+    payload = await fetchLatestBrief(env);
+  } catch {
+    return { ok: true, deferred: true, sent: 0, failed: 0, reason: "Latest edition is unavailable" };
+  }
+  if (!isEditionReady(payload, expectedDate)) {
+    return { ok: true, deferred: true, sent: 0, failed: 0, reason: "Today's HKT edition is not ready" };
+  }
+  const headline = payload.daily_digest?.headline || "今日全球高信号热点早报";
+  const subject = `⚡ 信号早报 · ${expectedDate} | ${headline}`;
   const siteBase = String(env.SITE_BASE_URL || "https://signal-brief-e8i.pages.dev").replace(/\/$/, "");
+  const from = String(env.FROM_EMAIL || "信号早报 <brief@resend.dev>").trim();
 
-  const stmt = force
-    ? env.DB.prepare("SELECT id, email, topics, unsub_token FROM subscribers WHERE status = 'active' ORDER BY id ASC LIMIT 200")
-    : env.DB.prepare("SELECT id, email, topics, unsub_token FROM subscribers WHERE status = 'active' AND (last_sent_date IS NULL OR last_sent_date != ?) ORDER BY id ASC LIMIT 200").bind(dateStr);
+  const { results: subs = [] } = await env.DB.prepare(
+    "SELECT s.id, s.email, s.topics, s.unsub_token FROM subscribers s " +
+    "LEFT JOIN digest_deliveries d ON d.edition_date = ? AND d.subscriber_id = s.id " +
+    "WHERE s.status = 'active' AND (s.last_sent_date IS NULL OR s.last_sent_date != ?) AND " +
+    "(d.subscriber_id IS NULL OR (d.status IN ('sending', 'retry') AND d.next_attempt_ms <= ? AND d.attempts < ?)) " +
+    "ORDER BY (d.subscriber_id IS NOT NULL), s.id LIMIT ?"
+  ).bind(expectedDate, expectedDate, Date.now(), MAX_ATTEMPTS, DIGEST_BATCH_SIZE).all();
 
-  const { results } = await stmt.all();
-  const subs = results || [];
-  let sent = 0;
-  let failed = 0;
-
+  let sent = 0, failed = 0, retried = 0;
   for (const sub of subs) {
+    if (expectedDate !== hktDate()) break;
+    const now = Date.now();
     const unsubUrl = `${workerOrigin}/unsubscribe?token=${encodeURIComponent(sub.unsub_token)}`;
     const html = renderEmailHtml(payload, { siteBase, unsubUrl, topicsStr: sub.topics || "all" });
-    const res = await sendResendEmail(env, { to: sub.email, subject, html });
-    if (res.ok) {
-      sent++;
-      await env.DB.prepare("UPDATE subscribers SET last_sent_date = ?, updated_at = datetime('now') WHERE id = ?")
-        .bind(dateStr, sub.id)
-        .run();
-    } else {
-      failed++;
-      console.log(JSON.stringify({ event: "resend_fail", sub_id: sub.id, err: res.error }));
+    const body = JSON.stringify({ from, to: [sub.email], subject, html });
+    const lease = crypto.randomUUID();
+    // One atomic write claims each recipient. The first attempt fixes the
+    // request body so a later Resend retry uses the same request and key.
+    const claim = await env.DB.prepare(
+      "INSERT INTO digest_deliveries (edition_date, subscriber_id, status, attempts, next_attempt_ms, lease_token, request_body) " +
+      "SELECT ?, id, 'sending', 1, ?, ?, ? FROM subscribers WHERE id = ? AND status = 'active' " +
+      "AND (last_sent_date IS NULL OR last_sent_date != ?) " +
+      "ON CONFLICT (edition_date, subscriber_id) DO UPDATE SET status = 'sending', attempts = attempts + 1, " +
+      "next_attempt_ms = excluded.next_attempt_ms, lease_token = excluded.lease_token " +
+      "WHERE digest_deliveries.status IN ('sending', 'retry') AND digest_deliveries.next_attempt_ms <= ? AND digest_deliveries.attempts < ? " +
+      "RETURNING attempts, request_body"
+    ).bind(expectedDate, now + LEASE_MS, lease, body, sub.id, expectedDate, now, MAX_ATTEMPTS).first();
+    if (!claim) continue;
+    let result;
+    try {
+      result = await sendResendEmail(env, {
+        requestBody: claim.request_body,
+        idempotencyKey: `signal-brief-digest-${expectedDate}-${sub.id}`,
+      });
+    } catch {
+      result = { ok: false }; // Network failure: retry the same provider request.
     }
+    const retryable = !result.ok && claim.attempts < MAX_ATTEMPTS &&
+      (!result.status || [408, 409, 425, 429].includes(result.status) || result.status >= 500);
+    const status = result.ok ? "sent" : retryable ? "retry" : "failed";
+    await env.DB.prepare(
+      "UPDATE digest_deliveries SET status = ?, next_attempt_ms = ?, lease_token = NULL, " +
+      "request_body = CASE WHEN ? = 'retry' THEN request_body ELSE NULL END " +
+      "WHERE edition_date = ? AND subscriber_id = ? AND lease_token = ?"
+    ).bind(status, Date.now() + RETRY_DELAY_MS, status, expectedDate, sub.id, lease).run();
+    if (result.ok) sent++;
+    else if (retryable) retried++;
+    else failed++;
+    // The default Resend request limit is account-wide; leave headroom between sends.
+    await new Promise(resolve => setTimeout(resolve, 550));
   }
 
-  await env.DB.prepare("INSERT INTO send_logs (send_date, sent_count, failed_count, provider) VALUES (?, ?, ?, 'resend')")
-    .bind(dateStr, sent, failed)
-    .run();
-
-  console.log(JSON.stringify({ event: "digest_dispatched", date: dateStr, sent, failed, total: subs.length }));
-  return { ok: true, date: dateStr, sent, failed, total: subs.length };
+  if (sent || failed || retried) {
+    await env.DB.prepare("INSERT INTO send_logs (send_date, sent_count, failed_count, provider) VALUES (?, ?, ?, 'resend')")
+      .bind(expectedDate, sent, failed)
+      .run();
+  }
+  console.log(JSON.stringify({ event: "digest_batch", date: expectedDate, sent, failed, retry_pending: retried }));
+  return { ok: true, date: expectedDate, sent, failed, retried, total: subs.length };
 }
 
 export default {
@@ -340,7 +401,7 @@ export default {
           has_stats: Boolean(env.STATS_ADMIN_KEY),
           active_subscribers: activeCount,
           site_base_url: siteBase,
-          cron_schedule: "0 0 * * * (08:00 GMT+8)",
+          cron_schedule: "08:00–12:00 HKT in 15-minute batches",
         },
         200,
         cors
@@ -417,6 +478,10 @@ export default {
             (async () => {
               try {
                 const payload = await fetchLatestBrief(env);
+                if (!isEditionReady(payload, hktDate())) {
+                  console.log(JSON.stringify({ event: "welcome_edition_not_ready" }));
+                  return;
+                }
                 const unsubUrl = `${url.origin}/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
                 const html = renderEmailHtml(payload, { siteBase, unsubUrl, topicsStr: topics });
                 await sendResendEmail(env, {
@@ -437,7 +502,7 @@ export default {
             status: statusTag,
             topics,
             active_subscribers: activeCount,
-            welcome_sent: welcomeQueued,
+            welcome_queued: welcomeQueued,
             delivery_ready: Boolean(env.RESEND_API_KEY),
             message: !env.RESEND_API_KEY
               ? statusTag === "updated"
@@ -495,9 +560,8 @@ export default {
       if (!okAuth) {
         return jsonResp({ ok: false, error: "Unauthorized" }, 401, cors);
       }
-      const force = url.searchParams.get("force") === "1";
-      const result = await dispatchMorningDigest(env, url.origin, { force });
-      return jsonResp(result, 200, cors);
+      const result = await dispatchMorningDigest(env, url.origin);
+      return jsonResp(result, result.deferred ? 202 : 200, cors);
     }
 
     return jsonResp({ ok: false, error: "Not Found" }, 404, cors);
@@ -505,11 +569,16 @@ export default {
 
   async scheduled(controller, env, ctx) {
     const workerOrigin = "https://signal-brief-subscribe.signal-brief-ctang.workers.dev";
-    ctx.waitUntil(
-      Promise.all([
-        dispatchMorningDigest(env, workerOrigin, { force: false }),
-        pruneOldAnalytics(env, 90),
-      ])
-    );
+    const scheduledTime = controller.scheduledTime ?? Date.now();
+    const jobs = [dispatchMorningDigest(env, workerOrigin, { expectedDate: hktDate(scheduledTime) }).then(result => {
+      if (result.deferred || result.skipped) {
+        console.log(JSON.stringify({ event: "digest_not_sent", ...result }));
+      }
+      return result;
+    })];
+    if (controller.cron === "0 0-4 * * *" && new Date(scheduledTime).getUTCHours() === 0) {
+      jobs.push(pruneOldAnalytics(env, 90));
+    }
+    ctx.waitUntil(Promise.all(jobs));
   },
 };

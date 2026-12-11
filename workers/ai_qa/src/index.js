@@ -1,9 +1,9 @@
 /**
- * Signal Brief Inline AI Analyst Worker (Cloudflare Workers AI + KV Cache + Rate Limit).
+ * Signal Brief Inline AI Analyst Worker (Cloudflare Workers AI + KV Rate Limit).
  *
  * Endpoints:
  *   GET  /health -> Service status & binding readiness
- *   POST /ask    -> Streaming SSE deep Q&A for any Signal Brief story (KV cached 24h)
+ *   POST /ask    -> Streaming SSE deep Q&A for Signal Brief stories and personalized context
  *
  * Security & Cost Controls:
  *   - Strict CORS origin allowlist
@@ -144,6 +144,13 @@ export default {
       });
     }
 
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json; charset=utf-8" },
+      });
+    }
+
     const mode = body.mode === "brief" ? "brief" : "article";
     const payload = {
       mode,
@@ -176,32 +183,9 @@ export default {
       });
     }
 
-    // 1. Check KV Cache first (shared across all readers, instant <20ms, bypasses rate limit!)
-    const cacheSeed = `${mode}|${payload.eventId || payload.scope || payload.title}|${payload.question.toLowerCase()}`;
-    const cacheKey = `qa:v1:${(await sha256Hex(cacheSeed)).slice(0, 28)}`;
-
-    if (env.QA_CACHE) {
-      try {
-        const cachedText = await env.QA_CACHE.get(cacheKey);
-        if (cachedText) {
-          console.log(JSON.stringify({ event: "qa_cache_hit", key: cacheKey, chars: cachedText.length }));
-          const sse = `data: ${JSON.stringify({ delta: cachedText, cached: true })}\n\ndata: [DONE]\n\n`;
-          return new Response(sse, {
-            status: 200,
-            headers: {
-              ...cors,
-              "Content-Type": "text/event-stream; charset=utf-8",
-              "Cache-Control": "no-store",
-              "X-Cache": "HIT",
-            },
-          });
-        }
-      } catch (err) {
-        console.log(JSON.stringify({ event: "kv_get_err", message: String(err) }));
-      }
-    }
-
-    // 2. Per-IP sliding hourly rate limit on uncached generations
+    // All request context is client-provided, including article-mode questions.
+    // Do not read or write cross-reader answer entries, even for a purportedly
+    // public story. QA_CACHE remains in use only for the existing rate counter.
     const ip = request.headers.get("CF-Connecting-IP") || "anon";
     const hourSlot = Math.floor(Date.now() / 3600000);
     const limitPerHour = Number(env.RATE_LIMIT_PER_HOUR || 25);
@@ -222,7 +206,7 @@ export default {
       }
     }
 
-    // 3. Call Upstream Streaming LLM (DeepSeek if secret configured, else Cloudflare Workers AI)
+    // Call upstream Streaming LLM (DeepSeek if secret configured, else Cloudflare Workers AI)
     const messages = buildMessages(payload);
     let upstreamStream = null;
     let usedModel = "";
@@ -276,7 +260,7 @@ export default {
       });
     }
 
-    // 4. Stream normalized SSE deltas to client & save bounded result to KV via ctx.waitUntil
+    // Stream normalized SSE without storing any prompt or generated answer.
     const { readable, writable } = new TransformStream();
     const writer = writable.getWriter();
     const enc = new TextEncoder();
@@ -284,12 +268,12 @@ export default {
 
     ctx.waitUntil(
       (async () => {
-        const reader = upstreamStream.getReader();
+        let reader;
         let lineBuf = "";
-        let fullAnswer = "";
         let inThink = false;
 
         try {
+          reader = upstreamStream.getReader();
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
@@ -302,46 +286,44 @@ export default {
               if (!line.startsWith("data:")) continue;
               const dataStr = line.slice(5).trim();
               if (!dataStr || dataStr === "[DONE]") continue;
+              let parsed;
               try {
-                const parsed = JSON.parse(dataStr);
-                let delta = extractDeltaFromSseJson(parsed);
-                if (!delta) continue;
-                // Strip optional reasoning <think>...</think> tags transparently
-                if (delta.includes("<think>")) {
-                  inThink = true;
-                  delta = delta.split("<think>")[0];
-                }
-                if (inThink) {
-                  if (delta.includes("</think>")) {
-                    inThink = false;
-                    delta = delta.split("</think>").slice(1).join("");
-                  } else {
-                    continue;
-                  }
-                }
-                if (delta) {
-                  if (fullAnswer.length < 4000) fullAnswer += delta;
-                  await writer.write(enc.encode(`data: ${JSON.stringify({ delta })}\n\n`));
-                }
+                parsed = JSON.parse(dataStr);
               } catch {
-                // Ignore partial/non-JSON comment lines
+                // Ignore malformed/comment lines, but not upstream transport errors.
+                continue;
               }
+              if (parsed?.error) throw new Error("Upstream returned an error event");
+              let delta = extractDeltaFromSseJson(parsed);
+              if (!delta) continue;
+              // Strip optional reasoning <think>...</think> tags.
+              delta = delta.replace(/<think>[\s\S]*?<\/think>/g, "");
+              if (inThink) {
+                const end = delta.indexOf("</think>");
+                if (end < 0) continue;
+                delta = delta.slice(end + "</think>".length);
+                inThink = false;
+              }
+              const start = delta.indexOf("<think>");
+              if (start >= 0) {
+                delta = delta.slice(0, start);
+                inThink = true;
+              }
+              if (delta) await writer.write(enc.encode(`data: ${JSON.stringify({ delta })}\n\n`));
             }
           }
           await writer.write(enc.encode("data: [DONE]\n\n"));
-        } catch (streamErr) {
-          console.log(JSON.stringify({ event: "stream_err", err: String(streamErr) }));
-        } finally {
           await writer.close();
-          const cleaned = fullAnswer.trim();
-          if (env.QA_CACHE && cleaned.length >= 24) {
-            try {
-              await env.QA_CACHE.put(cacheKey, cleaned, { expirationTtl: 86400 });
-              console.log(JSON.stringify({ event: "qa_cache_store", model: usedModel, chars: cleaned.length }));
-            } catch (kvErr) {
-              console.log(JSON.stringify({ event: "kv_put_err", err: String(kvErr) }));
-            }
-          }
+        } catch {
+          console.log(JSON.stringify({ event: "stream_err" }));
+          // Surface a transport failure without a success marker. Cancel the
+          // upstream as well if the reader left before generation completed.
+          await Promise.allSettled([
+            writer.abort(new Error("AI stream interrupted")),
+            reader?.cancel(),
+          ]);
+        } finally {
+          reader?.releaseLock();
         }
       })()
     );
@@ -352,7 +334,7 @@ export default {
         ...cors,
         "Content-Type": "text/event-stream; charset=utf-8",
         "Cache-Control": "no-store",
-        "X-Cache": "MISS",
+        "X-Cache": "BYPASS",
         "X-Model": usedModel,
       },
     });

@@ -13,13 +13,20 @@ Environment variables (all optional; unconfigured channels gracefully skip):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
+import re
 import time
 import urllib.request
+import urllib.error
+from datetime import datetime, timedelta, timezone
 import uuid
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+from delivery_state import DeliveryState
 
 DEFAULT_SITE_URL = "https://signal-brief-e8i.pages.dev"
 PREVIEW_URL = "https://signal-brief-subscribe.signal-brief-ctang.workers.dev/preview"
@@ -33,7 +40,26 @@ def _esc(val: object) -> str:
     return html.escape(str(val if val is not None else ""), quote=True)
 
 
-def _post_json(url: str, body: dict, timeout: int = 15) -> tuple[bool, str]:
+def _provider_reply(response, provider: str) -> tuple[bool, str]:
+    try:
+        payload = json.load(response)
+        if provider == "telegram":
+            ok = payload.get("ok")
+            return (True, "accepted") if ok is True else (False, "rejected:provider") if ok is False else (False, "unknown:reply")
+        code = payload.get("code", payload.get("StatusCode")) if provider == "feishu" else payload.get("errcode")
+        return ((True, "accepted") if code == 0 else (False, "rejected:provider")
+                if code is not None else (False, "unknown:reply"))
+    except (TypeError, ValueError, AttributeError):
+        return False, "unknown:reply"
+
+
+def _http_failure(exc: Exception) -> tuple[bool, str]:
+    if isinstance(exc, urllib.error.HTTPError) and 400 <= exc.code < 500 and exc.code not in {408, 409}:
+        return False, f"rejected:http_{exc.code}"
+    return False, "unknown:transport"
+
+
+def _post_json(url: str, body: dict, timeout: int = 15, *, provider: str = "telegram") -> tuple[bool, str]:
     req = urllib.request.Request(
         url,
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
@@ -42,9 +68,9 @@ def _post_json(url: str, body: dict, timeout: int = 15) -> tuple[bool, str]:
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return 200 <= resp.status < 300, resp.read().decode("utf-8", errors="ignore")[:240]
+            return _provider_reply(resp, provider)
     except Exception as exc:
-        return False, f"{type(exc).__name__}: {exc}"
+        return _http_failure(exc)
 
 
 def _post_multipart(url: str, fields: dict[str, str], file_field: str, file_path: Path, mime: str, timeout: int = 45) -> tuple[bool, str]:
@@ -74,9 +100,9 @@ def _post_multipart(url: str, fields: dict[str, str], file_field: str, file_path
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return 200 <= resp.status < 300, resp.read().decode("utf-8", errors="ignore")[:240]
+            return _provider_reply(resp, "telegram")
     except Exception as exc:
-        return False, f"{type(exc).__name__}: {exc}"
+        return _http_failure(exc)
 
 
 # ---- Feishu & WeCom Markdown Morning Brief ----
@@ -120,12 +146,12 @@ def push_feishu(url: str, title: str, lines: list[str]) -> tuple[bool, str]:
             "elements": [{"tag": "markdown", "content": "\n".join(lines)}],
         },
     }
-    return _post_json(url, card)
+    return _post_json(url, card, provider="feishu")
 
 
 def push_wecom(url: str, title: str, lines: list[str]) -> tuple[bool, str]:
     body = {"msgtype": "markdown", "markdown": {"content": f"### {title}\n\n" + "\n".join(lines)}}
-    return _post_json(url, body)
+    return _post_json(url, body, provider="wecom")
 
 
 # ---- Telegram Channel Morning Digest, MP3 Audio & Breaking Multi-Source Alerts ----
@@ -234,9 +260,9 @@ def push_telegram_message(token: str, chat_id: str, html_text: str, reply_markup
 def push_telegram_audio(token: str, chat_id: str, audio_path: Path, payload: dict) -> tuple[bool, str]:
     date_str = payload.get("date", "")
     if payload.get("audio_date", date_str) != date_str:
-        return False, "today's audio edition is not available"
+        return False, "rejected:audio_not_ready"
     if not audio_path.exists() or audio_path.stat().st_size < 4096:
-        return False, "audio file missing or empty"
+        return False, "rejected:audio_missing"
     dig = payload.get("daily_digest") or {}
     hl = (dig.get("headline") or "今日全球高信号语音早报").strip()
     title = payload.get("audio_title") or f"信号早报 {date_str} · {hl[:40]}"
@@ -251,24 +277,16 @@ def push_telegram_audio(token: str, chat_id: str, audio_path: Path, payload: dic
     return _post_multipart(api, fields, "audio", audio_path, "audio/mpeg")
 
 
-def select_breaking_events(payload: dict, state_path: Path, max_per_run: int = 2) -> tuple[list[dict], dict[str, float]]:
+def select_breaking_events(payload: dict, ledger: DeliveryState, max_per_run: int = 2) -> list[dict]:
     now = time.time()
-    pushed: dict[str, float] = {}
-    if state_path.exists():
-        try:
-            raw = json.loads(state_path.read_text(encoding="utf-8"))
-            if isinstance(raw, dict):
-                pushed = {str(k): float(v) for k, v in raw.items() if now - float(v) < 72 * 3600}
-        except Exception:
-            pushed = {}
-
-    picks: list[dict] = []
+    picks = []
     for ev in payload.get("events") or []:
         eid = str(ev.get("id") or "")
-        if not eid or eid in pushed:
+        identity = str(ev.get("event_fingerprint") or eid)
+        if not eid or ledger.key("telegram_breaking", identity) in ledger.claims:
             continue
         pub_ts = float(ev.get("published_ts") or 0)
-        if pub_ts > 0 and (now - pub_ts) > 4 * 3600:
+        if not 0 <= now - pub_ts <= 4 * 3600:
             continue
         uniq = int(ev.get("unique_sources", 1) or 1)
         sig = float(ev.get("signal_score", 0) or 0)
@@ -276,85 +294,114 @@ def select_breaking_events(payload: dict, state_path: Path, max_per_run: int = 2
             picks.append(ev)
             if len(picks) >= max_per_run:
                 break
-    return picks, pushed
+    return picks
+
+
+def delivery_mode(payload: dict, clock: datetime) -> tuple[bool, bool]:
+    quality = payload.get("publication_health") or {}
+    stamp = clock.date().isoformat()
+    age = clock.timestamp() - float(payload.get("generated_ts") or 0)
+    ready = (stamp == payload.get("date") and -120 <= age <= 5400 and bool(payload.get("events"))
+             and quality.get("archive_eligible") is True
+             and payload.get("dated_edition_available") is True)
+    minute = 60 * clock.hour + clock.minute
+    return ready and 500 <= minute < 720, ready
+
+
+def download_published(path: str, limit: int, *, media_type: str) -> bytes:
+    url = f"{_site_base()}/{path}"
+    req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        if not response.headers.get_content_type().startswith(media_type):
+            raise ValueError("Unexpected response format for published edition")
+        data = response.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("Published edition exceeds delivery size limit")
+        return data
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Push Daily Signal Brief to Telegram / Feishu / WeCom.")
-    p.add_argument("--data", required=True, help="Path to latest.json")
-    p.add_argument("--mode", choices=["morning", "breaking", "all"], default="morning", help="Push mode")
-    p.add_argument("--audio", help="Optional path to daily-brief.mp3 for Telegram sendAudio")
-    p.add_argument("--state", help="Path to breaking-alert dedup state JSON (default: sibling _tg_pushed.json)")
-    p.add_argument("--dry-run", action="store_true", help="Print formatted messages without calling remote APIs")
+    p = argparse.ArgumentParser(description="Push the published, current Daily Signal Brief.")
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--data", help="Path to latest.json, for local runs")
+    source.add_argument("--from-published-site", action="store_true")
+    p.add_argument("--mode", choices=["morning", "breaking", "all"], default="all")
+    p.add_argument("--audio", help="Optional path for today's Telegram audio")
+    p.add_argument("--state", type=Path, required=True, help="Path to the versioned dispatch ledger")
+    p.add_argument("--git-backed", action="store_true", help="Push each claim before attempting delivery")
+    p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
-
-    data_path = Path(args.data)
-    payload = json.loads(data_path.read_text(encoding="utf-8"))
-    state_path = Path(args.state) if args.state else (data_path.parent / "archive" / "_tg_pushed.json")
+    if args.from_published_site and not (args.git_backed or args.dry_run):
+        p.error("Published delivery requires a durable Git ledger")
 
     tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     feishu = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
     wecom = os.environ.get("WECOM_WEBHOOK_URL", "").strip()
-
-    if args.dry_run:
-        tg_html, tg_kb = build_telegram_morning_html(payload)
-        print("=== DRY-RUN TELEGRAM MORNING HTML ===")
-        print(tg_html[:1200])
-        print("=== DRY-RUN TELEGRAM KEYBOARD ===")
-        print(json.dumps(tg_kb, ensure_ascii=False))
-        picks, _ = select_breaking_events(payload, state_path)
-        print(f"=== DRY-RUN BREAKING CANDIDATES ({len(picks)}) ===")
-        for ev in picks:
-            b_html, _ = build_telegram_breaking_html(ev)
-            print(b_html)
-            print("---")
-        if args.audio:
-            ap = Path(args.audio)
-            print(f"=== DRY-RUN AUDIO === exists={ap.exists()} bytes={ap.stat().st_size if ap.exists() else 0}")
+    if not (args.dry_run or (tg_token and tg_chat) or feishu or wecom):
+        print("No notification channels configured")
         return 0
 
-    if args.mode in ("morning", "all"):
+    clock = datetime.now(timezone(timedelta(hours=8)))
+    payload = (json.loads(download_published(f"data/latest.json?dispatch={int(clock.timestamp())}", 8 * 1024**2, media_type="application/json"))
+               if args.from_published_site else json.loads(Path(args.data).read_bytes()))
+    morning, breaking = delivery_mode(payload, clock)
+    ledger = DeliveryState(args.state, git_backed=args.git_backed)
+    morning = morning and args.mode in {"morning", "all"}
+    breaking = breaking and args.mode in {"breaking", "all"}
+    if not morning and not breaking:
+        print("Published edition not ready/current or outside delivery window; no messages attempted")
+        return 0
+    if args.dry_run:
+        print(f"Delivery preview: {payload['date']} morning={morning}, breaking={breaking}")
+        return 0
+
+    failures = []
+    def send(channel, identity, callback):
+        status = ledger.attempt(channel, identity, callback)
+        print(f"[push_webhook] {channel}: {status}")
+        if status in {"provider_rejected", "unknown_kept_claim"}:
+            failures.append(status)
+
+    if morning:
+        date = payload["date"]
         if tg_token and tg_chat:
             tg_html, tg_kb = build_telegram_morning_html(payload)
-            ok, msg = push_telegram_message(tg_token, tg_chat, tg_html, tg_kb)
-            print(f"[push_webhook] Telegram morning text: ok={ok} {msg}")
-            if args.audio:
-                ok_a, msg_a = push_telegram_audio(tg_token, tg_chat, Path(args.audio), payload)
-                print(f"[push_webhook] Telegram morning audio: ok={ok_a} {msg_a}")
-        else:
-            print("[push_webhook] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured; skipping Telegram morning.")
-
+            send("telegram_morning", date, lambda: push_telegram_message(tg_token, tg_chat, tg_html, tg_kb))
+            if payload.get("audio_date") == date and ledger.key("telegram_audio", date) not in ledger.claims:
+                if args.audio:
+                    send("telegram_audio", date, lambda: push_telegram_audio(tg_token, tg_chat, Path(args.audio), payload))
+                elif args.from_published_site:
+                    try:
+                        audio_route = str(payload.get("audio_mp3") or "").removeprefix("./")
+                        if not re.fullmatch(r"data/archive/podcast/\d{4}-\d{2}-\d{2}-[0-9a-f]{64}\.mp3", audio_route):
+                            raise ValueError("Missing immutable public audio path")
+                        mp3 = download_published(audio_route, 25 * 1024**2, media_type="audio/")
+                        if not hashlib.sha256(mp3).hexdigest() == Path(audio_route).stem.split("-", 3)[-1]:
+                            raise ValueError("Published audio does not match its immutable path")
+                        with NamedTemporaryFile(suffix=".mp3") as f:
+                            f.write(mp3)
+                            f.flush()
+                            send("telegram_audio", date, lambda: push_telegram_audio(tg_token, tg_chat, Path(f.name), payload))
+                    except (ValueError, urllib.error.URLError, TimeoutError) as exc:
+                        # No provider attempt: the next eligible run may fetch it.
+                        print(f"::warning::Published audio unavailable ({type(exc).__name__}); no send attempted")
         if feishu or wecom:
             title, lines = build_digest_lines(payload)
             if feishu:
-                ok, msg = push_feishu(feishu, title, lines)
-                print(f"[push_webhook] Feishu: ok={ok} {msg}")
+                send("feishu_morning", date, lambda: push_feishu(feishu, title, lines))
             if wecom:
-                ok, msg = push_wecom(wecom, title, lines)
-                print(f"[push_webhook] WeCom: ok={ok} {msg}")
+                send("wecom_morning", date, lambda: push_wecom(wecom, title, lines))
 
-    if args.mode in ("breaking", "all"):
-        if tg_token and tg_chat:
-            picks, pushed = select_breaking_events(payload, state_path)
-            if not picks:
-                print("[push_webhook] No new multi-source breaking alerts for Telegram.")
-            else:
-                changed = False
-                for ev in picks:
-                    b_html, b_kb = build_telegram_breaking_html(ev)
-                    ok, msg = push_telegram_message(tg_token, tg_chat, b_html, b_kb)
-                    print(f"[push_webhook] Telegram breaking ({ev['id']}): ok={ok} {msg}")
-                    if ok:
-                        pushed[str(ev["id"])] = time.time()
-                        changed = True
-                if changed:
-                    state_path.parent.mkdir(parents=True, exist_ok=True)
-                    state_path.write_text(json.dumps(pushed, ensure_ascii=False), encoding="utf-8")
-        else:
-            print("[push_webhook] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured; skipping breaking check.")
+    if breaking and tg_token and tg_chat:
+        for ev in select_breaking_events(payload, ledger):
+            html_text, kb = build_telegram_breaking_html(ev)
+            identity = str(ev.get("event_fingerprint") or ev["id"])
+            send("telegram_breaking", identity, lambda: push_telegram_message(tg_token, tg_chat, html_text, kb))
 
-    return 0
+    if failures:
+        print("::warning::One or more notification deliveries failed or are unconfirmed; see ledger policy")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

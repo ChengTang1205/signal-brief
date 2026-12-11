@@ -86,7 +86,7 @@ const TOOLS = [
   {
     name: "get_market_and_risk_pulse",
     description:
-      "Get Signal Brief's live 45-asset global market pulse (Global Indices, AI Tech, China/HK Leaders like Tencent/Alibaba/Moutai/CATL, US Treasuries & VIX/DXY, Commodities/FX, Crypto), Macro Pulse (10Y-3M spread, VIX, Crypto Fear & Greed), Global Risk Temperature (0-100), Cross-Domain Convergence hotspots, and 60-second AI overview.",
+      "Get Signal Brief's live 45-asset global market pulse (Global Indices, AI Tech, China/HK Leaders like Tencent/Alibaba/Moutai/CATL, US Treasuries & VIX/DXY, Commodities/FX, Crypto), Macro Pulse (10Y-3M spread, VIX, Crypto Fear & Greed), Global Risk Temperature (0-100), and Cross-Domain Convergence. Check quote_status, quote_source, and coverage before reporting. observed_at and fetched_at are separate Unix-second timestamps; null means unknown.",
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
@@ -120,14 +120,14 @@ const TOOLS = [
   {
     name: "get_entity_timeline",
     description:
-      "Trace chronological coverage of any tracked entity (company, asset, country, tech theme like 英伟达, 美联储, OpenAI, 比特币, 特斯拉) across up to 7 days of rolling Signal Brief archives.",
+      "Trace chronological coverage of any tracked entity (company, asset, country, tech theme like 英伟达, 美联储, OpenAI, 比特币, 特斯拉) across up to 7 Hong Kong calendar days. Read scanned_dates, missing_dates, and failed_dates before concluding there were no matching stories.",
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["entity"],
       properties: {
         entity: { type: "string", description: "Entity name in Chinese or English." },
-        days: { type: "integer", minimum: 1, maximum: 7, description: "Number of archive days to scan (default: 7)." },
+        days: { type: "integer", minimum: 1, maximum: 7, description: "Number of Hong Kong calendar days to inspect including today (default: 7)." },
       },
     },
   },
@@ -194,17 +194,161 @@ function compactEvent(ev) {
 }
 
 async function fetchJsonCached(url) {
-  const r = await fetch(url, { cf: { cacheTtl: 180, cacheEverything: true } });
-  if (!r.ok) throw new Error(`Upstream HTTP ${r.status}`);
+  const r = await fetch(url, { signal: AbortSignal.timeout(7000), cf: { cacheTtl: 180, cacheEverything: true } });
+  if (!r.ok) throw Object.assign(new Error(`Upstream HTTP ${r.status}`), { status: r.status });
   return await r.json();
 }
 
 async function fetchQuotesJson(env, quotesBase, path) {
   const r = env && env.QUOTES_SERVICE
-    ? await env.QUOTES_SERVICE.fetch(`https://signal-brief-quotes.internal${path}`)
-    : await fetch(`${quotesBase}${path}`, { cf: { cacheTtl: 60, cacheEverything: true } });
+    ? await env.QUOTES_SERVICE.fetch(`https://signal-brief-quotes.internal${path}`, { signal: AbortSignal.timeout(9000) })
+    : await fetch(`${quotesBase}${path}`, { signal: AbortSignal.timeout(9000), cf: { cacheTtl: 60, cacheEverything: true } });
   if (!r.ok) throw new Error(`Quotes HTTP ${r.status}`);
   return await r.json();
+}
+
+const HK_OFFSET_SECONDS = 8 * 3600;
+
+function epochSeconds(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 && n < 10_000_000_000 ? n : null;
+}
+
+function latestEpoch(rows, field) {
+  return rows.reduce((latest, row) => Math.max(latest, epochSeconds(row[field]) || 0), 0) || null;
+}
+
+function hasBrief(value) {
+  return value && typeof value === "object" &&
+    typeof value.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
+    Array.isArray(value.events);
+}
+
+function quoteRows(value, source) {
+  if (!Array.isArray(value)) return [];
+  return value.filter(row => row && typeof row.symbol === "string" &&
+    Number.isFinite(row.price) && row.price > 0)
+    .map(({ spark, ...row }) => ({
+      ...row,
+      observed_at: epochSeconds(row.observed_at),
+      fetched_at: epochSeconds(row.fetched_at),
+      stale: source === "brief_snapshot" || row.stale === true,
+      quote_source: source,
+    }));
+}
+
+async function marketAndRiskPulse(siteBase, quotesBase, env) {
+  const [briefResult, quoteResult] = await Promise.allSettled([
+    fetchJsonCached(`${siteBase}/data/latest.json`),
+    fetchQuotesJson(env, quotesBase, "/quotes"),
+  ]);
+  const latest = briefResult.status === "fulfilled" && hasBrief(briefResult.value) ? briefResult.value : null;
+  const service = quoteResult.status === "fulfilled" ? quoteResult.value : null;
+  const direct = quoteRows(service?.quotes, "quotes_service");
+  const fallback = quoteRows(latest?.market_ticker, "brief_snapshot");
+  const quotes = new Map(direct.map(row => [row.symbol, row]));
+  const directPartial = [...CORE_ASSET_SYMS].some(symbol => !quotes.has(symbol));
+  for (const row of fallback) if (!quotes.has(row.symbol)) quotes.set(row.symbol, row);
+  const marketTicker = [...quotes.values()];
+  const missingSymbols = [...CORE_ASSET_SYMS].filter(symbol => !quotes.has(symbol));
+  const fallbackCount = marketTicker.filter(row => row.quote_source === "brief_snapshot").length;
+  const useServicePulse = service?.pulse && Object.keys(service.pulse).length > 0;
+  const marketPulse = useServicePulse ? service.pulse : latest?.market_pulse || null;
+  const newestFetch = latestEpoch(marketTicker, "fetched_at");
+  const staleCount = marketTicker.filter(row => row.stale).length;
+  return {
+    generated_at: latest?.generated_at || null,
+    brief_status: latest ? "available" : "unavailable",
+    quotes_updated: newestFetch ? new Date((newestFetch + HK_OFFSET_SECONDS) * 1000).toISOString().slice(11, 16) : null,
+    quote_fetched_at: newestFetch,
+    quote_observed_at: latestEpoch(marketTicker, "observed_at"),
+    quote_source: direct.length ? (fallbackCount ? "mixed" : "quotes_service") : (fallbackCount ? "brief_snapshot" : null),
+    quote_status: !marketTicker.length ? "unavailable"
+      : direct.length === 0 || staleCount === marketTicker.length ? "stale"
+      : missingSymbols.length || staleCount ? "partial" : "ok",
+    quotes_service_status: !direct.length ? "unavailable" : (directPartial ? "partial" : "ok"),
+    quote_coverage: {
+      expected_count: CORE_ASSET_SYMS.size,
+      returned_count: marketTicker.length,
+      fallback_count: fallbackCount,
+      stale_count: staleCount,
+      observed_timestamp_count: marketTicker.filter(row => row.observed_at).length,
+      missing_symbols: missingSymbols,
+    },
+    feeds_ok: latest?.feeds_ok ?? null,
+    feeds_total: latest?.feeds_total ?? null,
+    publication_health: latest?.publication_health ?? null,
+    risk_pulse: latest?.risk_pulse || null,
+    market_pulse: marketPulse,
+    market_pulse_source: useServicePulse ? "quotes_service" : (marketPulse ? "brief_snapshot" : null),
+    daily_digest: latest?.daily_digest || null,
+    market_ticker_count: marketTicker.length,
+    market_ticker: marketTicker,
+    hot_entities: (latest?.hot_entities || []).slice(0, 12),
+    audio_brief_url: latest?.audio_mp3 ? `${siteBase}/data/daily_brief.mp3` : null,
+    podcast_rss_url: `${siteBase}/podcast.xml`,
+    interactive_brief_url: `${siteBase}/?lang=en`,
+    site_url: `${siteBase}/`,
+  };
+}
+
+function recentHkDates(days) {
+  const nowHk = Date.now() + HK_OFFSET_SECONDS * 1000;
+  return Array.from({length: days}, (_, i) => new Date(nowHk - i * 86_400_000).toISOString().slice(0, 10)).reverse();
+}
+
+async function entityTimeline(args, siteBase) {
+  const entity = String((args && args.entity) || "").trim();
+  if (!entity) throw new Error("Missing required parameter: entity");
+  const requested = Number(args?.days ?? 7);
+  const days = Number.isFinite(requested) ? Math.max(1, Math.min(7, Math.trunc(requested))) : 7;
+  const terms = expandTerms(entity);
+  let latest = null;
+  let latestFailed = false;
+  try {
+    latest = await fetchJsonCached(`${siteBase}/data/latest.json`);
+    if (!hasBrief(latest)) latestFailed = true;
+  } catch {
+    latestFailed = true;
+  }
+  const dateResults = await Promise.all(recentHkDates(days).map(async (date, index) => {
+    if (!latestFailed && index === days - 1 && date === latest.date) {
+      return { date, status: "scanned", events: latest.events };
+    }
+    for (const directory of ["timeline", "archive"]) {
+      try {
+        const archive = await fetchJsonCached(`${siteBase}/data/${directory}/${date}.json`);
+        return hasBrief(archive) && archive.date === date
+          ? { date, status: "scanned", events: archive.events } : { date, status: "failed" };
+      } catch (err) {
+        if (err.status !== 404) return { date, status: "failed" };
+      }
+    }
+    if (!latestFailed && date === latest.date) return { date, status: "scanned", events: latest.events };
+    // If today's live pointer is itself down, two missing historical objects do
+    // not tell us whether today's issue exists.
+    return { date, status: latestFailed && index === days - 1 ? "failed" : "missing" };
+  }));
+  const timeline = [];
+  const scannedDates = [];
+  const missingDates = [];
+  const failedDates = [];
+  for (const result of dateResults) {
+    if (result.status === "missing") { missingDates.push(result.date); continue; }
+    if (result.status === "failed") { failedDates.push(result.date); continue; }
+    scannedDates.push(result.date);
+    const hits = result.events
+      .filter((e) => e && ((e.entities || []).includes(entity) || matchesQuery(e, terms)))
+      .slice(0, 6)
+      .map(compactEvent);
+    if (hits.length) timeline.push({ date: result.date, count: hits.length, stories: hits });
+  }
+  return {
+    entity, days_requested: days, days_scanned: scannedDates.length, scanned_dates: scannedDates,
+    missing_dates: missingDates, failed_dates: failedDates,
+    coverage_status: scannedDates.length === days ? "complete" : (scannedDates.length ? "partial" : "unavailable"),
+    matched_days: timeline.length, timeline,
+  };
 }
 
 async function runTool(name, args, siteBase, quotesBase, env) {
@@ -244,22 +388,29 @@ async function runTool(name, args, siteBase, quotesBase, env) {
     if (includeNews) {
       try {
         const latest = await fetchJsonCached(`${siteBase}/data/latest.json`);
-        const events = Array.isArray(latest.events) ? latest.events : [];
+        if (!hasBrief(latest)) throw new Error("Invalid latest brief");
+        const events = latest.events;
         const terms = [...new Set([
           ...expandTerms(detail.q || ""),
           ...expandTerms(detail.label || ""),
           sym.toLowerCase(),
         ])].filter((t) => t.length >= 2);
         const newsHits = events.filter((e) => matchesQuery(e, terms)).slice(0, 6).map(compactEvent);
+        out.news_status = "available";
         out.matched_news_count = newsHits.length;
         out.matched_news = newsHits;
       } catch {
-        out.matched_news_count = 0;
+        out.news_status = "unavailable";
+        out.matched_news_count = null;
         out.matched_news = [];
       }
     }
     return out;
   }
+
+  if (name === "get_market_and_risk_pulse") return marketAndRiskPulse(siteBase, quotesBase, env);
+
+  if (name === "get_entity_timeline") return entityTimeline(args, siteBase);
 
   const latest = await fetchJsonCached(`${siteBase}/data/latest.json`);
   const events = Array.isArray(latest.events) ? latest.events : [];
@@ -303,61 +454,6 @@ async function runTool(name, args, siteBase, quotesBase, env) {
       interactive_brief_url: `${siteBase}/?lang=en`,
       signals: hits,
     };
-  }
-
-  if (name === "get_market_and_risk_pulse") {
-    let liveQuotes = latest.market_ticker || [];
-    let livePulse = latest.market_pulse || null;
-    let quotesUpdated = latest.generated_at;
-    try {
-      const qData = await fetchQuotesJson(env, quotesBase, "/quotes");
-      if (qData && Array.isArray(qData.quotes) && qData.quotes.length >= 10) {
-        liveQuotes = qData.quotes.map(({ spark, ...rest }) => rest);
-        if (qData.pulse && Object.keys(qData.pulse).length) livePulse = qData.pulse;
-        quotesUpdated = qData.updated_hhmm || quotesUpdated;
-      }
-    } catch {}
-    return {
-      generated_at: latest.generated_at,
-      quotes_updated: quotesUpdated,
-      feeds_ok: latest.feeds_ok,
-      feeds_total: latest.feeds_total,
-      risk_pulse: latest.risk_pulse || null,
-      market_pulse: livePulse,
-      daily_digest: latest.daily_digest || null,
-      market_ticker_count: liveQuotes.length,
-      market_ticker: liveQuotes,
-      hot_entities: (latest.hot_entities || []).slice(0, 12),
-      audio_brief_url: latest.audio_mp3 ? `${siteBase}/data/daily_brief.mp3` : null,
-      podcast_rss_url: `${siteBase}/podcast.xml`,
-      interactive_brief_url: `${siteBase}/?lang=en`,
-      site_url: `${siteBase}/`,
-    };
-  }
-
-  if (name === "get_entity_timeline") {
-    const entity = String((args && args.entity) || "").trim();
-    if (!entity) throw new Error("Missing required parameter: entity");
-    const maxDays = Math.max(1, Math.min(7, Number((args && args.days) || 7)));
-    const terms = expandTerms(entity);
-    const curDate = latest.date || new Date().toISOString().slice(0, 10);
-    const dates = [...new Set([curDate, ...(latest.archive_dates || [])])].slice(0, maxDays).sort();
-    const timeline = [];
-    for (const dt of dates) {
-      let dayEvs = dt === curDate ? events : [];
-      if (dt !== curDate) {
-        try {
-          const arch = await fetchJsonCached(`${siteBase}/data/archive/${encodeURIComponent(dt)}.json`);
-          dayEvs = Array.isArray(arch.events) ? arch.events : [];
-        } catch {}
-      }
-      const hits = dayEvs
-        .filter((e) => (e.entities || []).includes(entity) || matchesQuery(e, terms))
-        .slice(0, 6)
-        .map(compactEvent);
-      if (hits.length) timeline.push({ date: dt, count: hits.length, stories: hits });
-    }
-    return { entity, days_scanned: dates.length, matched_days: timeline.length, timeline };
   }
 
   if (name === "get_catalyst_calendar") {

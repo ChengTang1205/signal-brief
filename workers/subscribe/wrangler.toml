@@ -14,8 +14,8 @@ database_name = "signal-brief-subscribers"
 database_id = "<YOUR_D1_DATABASE_ID>"
 
 [triggers]
-# 00:00 UTC = 08:00 GMT+8 every morning
-crons = ["0 0 * * *"]
+# 08:00–12:00 HKT, bounded retries/batches; no stale-day catch-up.
+crons = ["0 0-4 * * *", "15,30,45 0-3 * * *"]
 
 [vars]
 SITE_BASE_URL = "https://signal-brief-e8i.pages.dev"

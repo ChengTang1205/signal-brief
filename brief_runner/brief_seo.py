@@ -2175,10 +2175,14 @@ def write_seo_static_bundle(
         and (og_daily_dir / f"{stamp}.png").is_file()
     }
     fresh_dates = sorted(arch_payloads.keys(), reverse=True)
-    all_perm_dates = sorted(set(perm_meta.keys()) | set(fresh_dates), reverse=True)
+    archive_ready_dates = [
+        dt for dt in fresh_dates
+        if not freeze or (arch_payloads[dt].get("publication_health") or {}).get("archive_eligible") is True
+    ]
+    all_perm_dates = sorted(set(perm_meta) | set(archive_ready_dates), reverse=True)
     og_count = 0
 
-    for dt in fresh_dates:
+    for dt in archive_ready_dates:
         if dt in frozen_dates:
             continue
         p = arch_payloads[dt]

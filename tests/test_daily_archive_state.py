@@ -29,12 +29,14 @@ def git(*args: str, cwd: Path | None = None) -> str:
     "SIGNAL_PULSE_URL": "", "CF_WEB_ANALYTICS_TOKEN": "",
 })
 class DailyArchiveStateTests(unittest.TestCase):
-    def _build(self, app: Path, day: datetime, headline: str | None = None) -> list[str]:
+    def _build(self, app: Path, day: datetime, headline: str | None = None, *, eligible: bool = True) -> list[str]:
         stamp = day.date().isoformat()
         payload = {
             "date": stamp, "generated_at": f"{stamp} 08:30",
             "daily_digest": {"headline": headline or f"Archived headline {stamp}", "summary": "Fixture"},
-            "events": [],
+            "publication_health": {"status": "healthy" if eligible else "degraded", "archive_eligible": eligible, "fresh_events": 1},
+            "events": [{"id": "mock", "title": "Fixture Story", "source": "Fixture", "lang": "en",
+                        "category": "finance", "url": "https://example.test/story", "private_fixture": "drop"}],
         }
         with (
             patch.object(bundle, "datetime", wraps=datetime) as clock,
@@ -50,7 +52,7 @@ class DailyArchiveStateTests(unittest.TestCase):
         (state / INDEX).write_text("{}\n")
 
     def _commit(self, state: Path) -> None:
-        git("add", "--", "daily", "en/daily", "og/daily", cwd=state)
+        git("add", "-A", "--", "daily", "en/daily", "og/daily", "timeline", cwd=state)
         git("-c", "user.name=Test", "-c", "user.email=test@example.test",
             "commit", "-m", "Archive public daily editions", cwd=state)
         git("push", "origin", "HEAD:refs/heads/daily-archive", cwd=state)
@@ -73,7 +75,7 @@ class DailyArchiveStateTests(unittest.TestCase):
                 else:
                     git("clone", "--branch", "daily-archive", "--depth", "1",
                         remote.as_uri(), str(state))
-                restore(state, app)
+                restore(state, app, today=(START + timedelta(days=offset)).date().isoformat())
                 if previous and offset != 8:
                     shutil.copytree(previous / "data" / "archive", app / "data" / "archive")
                 dates = self._build(app, START + timedelta(days=offset))
@@ -94,7 +96,14 @@ class DailyArchiveStateTests(unittest.TestCase):
 
                 save(state, app)
                 self._commit(state)
-                self.assertEqual(len(git("ls-files", cwd=state).splitlines()), 1 + 3 * (offset + 1))
+                self.assertEqual(len(git("ls-files", cwd=state).splitlines()), 1 + 3 * (offset + 1) + min(offset + 1, 7))
+                timeline = app / "data" / "timeline"
+                self.assertEqual(len(list(timeline.glob("*.json"))), min(offset + 1, 7))
+                recent = json.loads((timeline / f"{(START + timedelta(days=offset)).date()}.json").read_text())
+                self.assertNotIn("private_fixture", recent["events"][0])
+                if offset == 8:
+                    self.assertFalse((timeline / f"{FIRST}.json").exists())
+                    self.assertTrue((timeline / f"{(START + timedelta(days=2)).date()}.json").exists())
                 self.assertFalse((state / "data").exists())
 
                 if offset == 0:
@@ -105,6 +114,22 @@ class DailyArchiveStateTests(unittest.TestCase):
                     save(state, app)
                     self.assertEqual(git("status", "--porcelain", cwd=state), "")
                 previous = app
+
+    def test_provisional_first_edition_is_not_committed_and_recovers(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            app, state = root / "app", root / "state"
+            self._empty(state)
+            restore(state, app)
+            self._build(app, START, eligible=False)
+            save(state, app)
+            self.assertEqual(json.loads((state / INDEX).read_text()), {})
+            self.assertFalse((app / FIRST_ASSETS[0]).exists())
+            self.assertFalse(json.loads((app / "data/latest.json").read_text())["dated_edition_available"])
+            self._build(app, START, eligible=True)
+            save(state, app)
+            self.assertTrue((state / FIRST_ASSETS[0]).exists())
+            self.assertTrue(json.loads((app / "data/latest.json").read_text())["dated_edition_available"])
 
     def test_restore_or_save_fails_closed_on_incomplete_archive(self):
         with TemporaryDirectory() as temp:

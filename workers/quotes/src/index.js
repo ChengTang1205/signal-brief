@@ -326,9 +326,23 @@ async function fetchYahooChart(sym, range, interval) {
   return json?.chart?.result?.[0] || null;
 }
 
+function epochSeconds(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 && n < 10_000_000_000 ? n : null;
+}
+
+function newestEpoch(values) {
+  return values.reduce((latest, value) => Math.max(latest, epochSeconds(value) || 0), 0) || null;
+}
+
+function hkTime(ts) {
+  return ts ? new Date((ts + 8 * 3600) * 1000).toISOString().slice(11, 16) : null;
+}
+
 async function buildDetailPayload(sym) {
   const r0 = await fetchYahooChart(sym, "1y", "1d");
   if (!r0) return null;
+  const fetchedAt = Math.floor(Date.now() / 1000);
 
   const cfg = SYMBOL_MAP.get(sym);
   const pop = POPULAR_MAP.get(sym);
@@ -437,6 +451,9 @@ async function buildDetailPayload(sym) {
     decimals: dec,
     q: newsQ,
     price: roundNum(price, dec),
+    observed_at: rawPrice > 0 ? epochSeconds(meta.regularMarketTime) : epochSeconds(series.at(-1)?.t),
+    fetched_at: fetchedAt,
+    stale: false,
     pct: roundNum(pct, 2),
     day_high: meta.regularMarketDayHigh ? roundNum(Number(meta.regularMarketDayHigh), dec) : null,
     day_low: meta.regularMarketDayLow ? roundNum(Number(meta.regularMarketDayLow), dec) : null,
@@ -632,12 +649,13 @@ async function searchSymbols(rawQuery) {
 }
 
 async function fetchSparkSymbols(symList) {
-  if (!symList.length) return {};
+  if (!symList.length) return { rows: {}, fetchedAt: null };
   const syms = encodeURIComponent(symList.join(","));
   const url = `https://query1.finance.yahoo.com/v8/finance/spark?symbols=${syms}&range=2d&interval=1h`;
   const resp = await fetch(url, { headers: UA_HDR, signal: AbortSignal.timeout(7000) });
-  if (!resp.ok) return {};
-  return resp.json();
+  if (!resp.ok) return { rows: {}, fetchedAt: null };
+  const rows = await resp.json();
+  return { rows, fetchedAt: Math.floor(Date.now() / 1000) };
 }
 
 async function fetchCryptoFng() {
@@ -657,10 +675,23 @@ async function fetchCryptoFng() {
   }
 }
 
-function parseSparkRow(sym, row, label, kind, dec, newsQ, onTape) {
+function parseSparkRow(sym, row, label, kind, dec, newsQ, onTape, fetchedAt) {
   if (!row) return null;
-  const closes = (Array.isArray(row.close) ? row.close : []).map(Number).filter((n) => Number.isFinite(n) && n > 0);
-  const price = Number(row.fulldayPrice || (closes.length ? closes[closes.length - 1] : 0));
+  const closes = [];
+  let lastIndex = -1;
+  for (const [i, raw] of (Array.isArray(row.close) ? row.close : []).entries()) {
+    const value = Number(raw);
+    if (Number.isFinite(value) && value > 0) {
+      closes.push(value);
+      lastIndex = i;
+    }
+  }
+  const dayPrice = Number(row.fulldayPrice);
+  const hasDayPrice = Number.isFinite(dayPrice) && dayPrice > 0;
+  const price = hasDayPrice ? dayPrice : closes.at(-1);
+  const observedAt = hasDayPrice
+    ? epochSeconds(row.regularMarketTime)
+    : Array.isArray(row.timestamp) ? epochSeconds(row.timestamp[lastIndex]) : null;
   const prev = Number(row.previousClose || row.chartPreviousClose || 0);
   if (!Number.isFinite(price) || price <= 0) return null;
   const d = dec !== null ? dec : inferDecimals(sym, price);
@@ -670,6 +701,9 @@ function parseSparkRow(sym, row, label, kind, dec, newsQ, onTape) {
     label,
     kind,
     price: roundNum(price, d),
+    observed_at: observedAt,
+    fetched_at: epochSeconds(fetchedAt),
+    stale: false,
     decimals: d,
     pct: roundNum(pct, 2),
     spark: downsample(closes, d),
@@ -685,14 +719,20 @@ async function buildLivePayload() {
     Promise.allSettled(batches.map(fetchSparkSymbols)),
     fetchCryptoFng(),
   ]);
-  const rawMap = {};
+  const rawMap = new Map();
   for (const r of batchResults) {
-    if (r.status === "fulfilled" && r.value && typeof r.value === "object") Object.assign(rawMap, r.value);
+    if (r.status === "fulfilled" && r.value.rows && typeof r.value.rows === "object") {
+      for (const [symbol, row] of Object.entries(r.value.rows)) {
+        rawMap.set(symbol, { row, fetchedAt: r.value.fetchedAt });
+      }
+    }
   }
   const quotes = [];
   const bySym = {};
   for (const [sym, label, kind, dec, newsQ, onTape] of SYMBOLS) {
-    const item = parseSparkRow(sym, rawMap[sym], label, kind, dec, newsQ, onTape);
+    const raw = rawMap.get(sym);
+    if (!raw) continue;
+    const item = parseSparkRow(sym, raw.row, label, kind, dec, newsQ, onTape, raw.fetchedAt);
     if (!item) continue;
     quotes.push(item);
     bySym[sym] = item;
@@ -706,21 +746,32 @@ async function buildLivePayload() {
   if (bySym["^VIX"]) { pulse.vix = bySym["^VIX"].price; pulse.vix_pct = bySym["^VIX"].pct; }
   if (bySym["DX-Y.NYB"]) { pulse.dxy = bySym["DX-Y.NYB"].price; }
   if (cryptoFng) { pulse.crypto_fng = cryptoFng; }
-  const now = new Date();
-  const sh = new Date(now.getTime() + 8 * 3600 * 1000);
-  const hh = String(sh.getUTCHours()).padStart(2, "0");
-  const mm = String(sh.getUTCMinutes()).padStart(2, "0");
-  return { ok: true, updated_ts: Math.floor(now.getTime() / 1000), updated_hhmm: `${hh}:${mm}`, count: quotes.length, quotes, pulse };
+  const fetchedAt = newestEpoch(quotes.map(q => q.fetched_at));
+  const missingSymbols = SYMBOLS.map(([symbol]) => symbol).filter(symbol => !bySym[symbol]);
+  return {
+    ok: quotes.length > 0,
+    quote_status: quotes.length ? (missingSymbols.length ? "partial" : "ok") : "unavailable",
+    fetched_at: fetchedAt,
+    // Backward-compatible fields describe retrieval time, not market observation.
+    updated_ts: fetchedAt,
+    updated_hhmm: hkTime(fetchedAt),
+    observed_at: newestEpoch(quotes.map(q => q.observed_at)),
+    count: quotes.length,
+    expected_count: SYMBOLS.length,
+    missing_symbols: missingSymbols,
+    quotes,
+    pulse,
+  };
 }
 
 async function buildExtraQuotes(extraSyms) {
-  const rawMap = await fetchSparkSymbols(extraSyms);
+  const { rows, fetchedAt } = await fetchSparkSymbols(extraSyms);
   const out = [];
   for (const sym of extraSyms) {
     const pop = POPULAR_MAP.get(sym);
     const label = (pop && pop[1]) || sym;
     const newsQ = (pop && pop[1].split(" ")[0]) || sym;
-    const item = parseSparkRow(sym, rawMap[sym], label, inferKind(sym, ""), null, newsQ, false);
+    const item = parseSparkRow(sym, rows[sym], label, inferKind(sym, ""), null, newsQ, false, fetchedAt);
     if (item) out.push(item);
   }
   return out;
@@ -821,7 +872,7 @@ export default {
           headers: { "Content-Type": "application/json", ...cors },
         });
       }
-      const dKey = new Request(`https://signal-brief-quotes.internal/detail-v3/${encodeURIComponent(sym)}`, { method: "GET" });
+      const dKey = new Request(`https://signal-brief-quotes.internal/detail-v4/${encodeURIComponent(sym)}`, { method: "GET" });
       const cached = await cache.match(dKey);
       if (cached) {
         const hh = new Headers(cached.headers);
@@ -861,7 +912,7 @@ export default {
     const extraRaw = (url.searchParams.get("extra") || "").trim();
     const extraSyms = [...new Set(extraRaw.split(",").map(normalizeSymbol).filter((s) => isValidSymbol(s) && !SYMBOL_MAP.has(s)))].slice(0, 15);
 
-    const cacheKey = new Request("https://signal-brief-quotes.internal/quotes-v1", { method: "GET" });
+    const cacheKey = new Request("https://signal-brief-quotes.internal/quotes-v2", { method: "GET" });
     let basePayload = null;
     let cacheState = "MISS";
     if (!forceFresh) {
@@ -889,12 +940,12 @@ export default {
 
     let extraQuotes = [];
     if (extraSyms.length) {
-      const exKey = new Request(`https://signal-brief-quotes.internal/extra-v1/${encodeURIComponent([...extraSyms].sort().join(","))}`, { method: "GET" });
+      const exKey = new Request(`https://signal-brief-quotes.internal/extra-v2/${encodeURIComponent([...extraSyms].sort().join(","))}`, { method: "GET" });
       let hit = !forceFresh ? await cache.match(exKey) : null;
       if (hit) {
         extraQuotes = await hit.json();
       } else {
-        extraQuotes = await buildExtraQuotes(extraSyms);
+        extraQuotes = await buildExtraQuotes(extraSyms).catch(() => []);
         if (extraQuotes.length) {
           ctx.waitUntil(cache.put(exKey, new Response(JSON.stringify(extraQuotes), {
             status: 200,

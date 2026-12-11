@@ -1446,6 +1446,7 @@ def generate_daily_audio_mp3(
     app_dir: Path,
     voice_a: str = "zh-CN-XiaoxiaoNeural",
     voice_b: str = "zh-CN-YunyangNeural",
+    *, allow_new: bool = True,
 ) -> dict:
     """Publish one immutable morning edition per date and retain the latest-file alias."""
     directory = app_dir / _PODCAST_DIR
@@ -1460,7 +1461,7 @@ def generate_daily_audio_mp3(
     alias = app_dir / "data/daily_brief.mp3"
     local_time = datetime.fromtimestamp(payload["generated_ts"], tz=timezone(timedelta(hours=8)))
     morning_ready = local_time.date().isoformat() == date and local_time.hour >= 8 and payload.get("events")
-    if not item_path.exists() and morning_ready:
+    if allow_new and not item_path.exists() and morning_ready:
         try:
             audio, voice = _synthesize_podcast_audio(payload, voice_a, voice_b)
         except Exception as exc:
@@ -1699,6 +1700,9 @@ def fetch_market_ticker(cache_path: Path | None = None) -> list[dict]:
                 "label": label,
                 "kind": kind,
                 "price": round(price, dec),
+                "observed_at": int(m["regularMarketTime"]) if isinstance(m.get("regularMarketTime"), (int, float)) and math.isfinite(m["regularMarketTime"]) and m["regularMarketTime"] > 0 else None,
+                "fetched_at": int(time.time()),
+                "stale": False,
                 "decimals": dec,
                 "pct": round(pct, 2),
                 "spark": spark,
@@ -1719,7 +1723,10 @@ def fetch_market_ticker(cache_path: Path | None = None) -> list[dict]:
             cached[sym] = {**res, "ts": now}
         elif sym in cached and (now - float(cached[sym].get("ts", 0))) < 86400:
             c = dict(cached[sym])
-            c.pop("ts", None)
+            cached_at = c.pop("ts", None)
+            c["fetched_at"] = c.get("fetched_at") or cached_at
+            c.setdefault("observed_at", None)
+            c["stale"] = True
             c.setdefault("q", news_q)
             c.setdefault("tape", on_tape)
             c["label"] = label

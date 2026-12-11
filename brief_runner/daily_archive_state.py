@@ -7,7 +7,7 @@ import json
 import re
 import shutil
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from brief_seo import get_site_base_url
@@ -16,6 +16,34 @@ from brief_seo import get_site_base_url
 INDEX = "daily/_index.json"
 DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+HKT = timezone(timedelta(hours=8))
+TIMELINE_FIELDS = (
+    "id", "title", "title_zh", "lang", "category", "source", "sources", "unique_sources", "count",
+    "signal_score", "sentiment", "trend_tag", "impact_zh", "angles_zh", "bullets_zh", "entities",
+    "published_ts", "url", "snippet", "snippet_zh",
+)
+
+
+def timeline_path(stamp: str) -> str:
+    return f"timeline/{stamp}.json"
+
+
+def calendar_window(stamp: str) -> set[str]:
+    today = date.fromisoformat(stamp)
+    return {(today - timedelta(days=i)).isoformat() for i in range(7)}
+
+
+def _copy_timeline(state: Path, app: Path, stamp: str) -> None:
+    for dt in sorted(calendar_window(stamp)):
+        source = state / timeline_path(dt)
+        if not source.is_file():
+            continue
+        row = json.loads(source.read_bytes())
+        if row.get("date") != dt or not isinstance(row.get("events"), list):
+            raise ValueError(f"Invalid retained timeline for {dt}")
+        target = app / "data" / timeline_path(dt)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
 
 
 def read_index(root: Path) -> dict[str, dict]:
@@ -48,7 +76,7 @@ def validate_editions(root: Path, entries: dict[str, dict]) -> None:
                 raise ValueError(f"{name} is not an edition HTML document")
 
 
-def restore(state: Path, app: Path) -> None:
+def restore(state: Path, app: Path, *, today: str | None = None) -> None:
     """Restore only indexed public assets, without touching the rolling JSON cache."""
     entries = read_index(state)
     validate_editions(state, entries)
@@ -57,17 +85,34 @@ def restore(state: Path, app: Path) -> None:
         target = app / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(state / name, target)
+    _copy_timeline(state, app, today or datetime.now(HKT).date().isoformat())
 
 
 def save(state: Path, app: Path) -> None:
     """Check the deploy output and add only new editions to the archive branch."""
     previous = read_index(state)
     entries = read_index(app)
-    if not entries or not all(entries.get(stamp) == row for stamp, row in previous.items()):
+    if not all(entries.get(stamp) == row for stamp, row in previous.items()):
         raise ValueError("Build dropped or changed previously archived metadata")
-    recent = json.loads((app / "data" / "dates.json").read_bytes())
-    if not isinstance(recent, list) or not recent or not all(isinstance(d, str) and d in entries for d in recent):
-        raise ValueError("Build did not generate all recent daily editions")
+    latest = json.loads((app / "data/latest.json").read_bytes())
+    quality = latest.get("publication_health")
+    events = latest.get("events")
+    if not isinstance(events, list) or not events or not isinstance(quality, dict) or quality.get("status") not in {"healthy", "degraded"} or not quality.get("fresh_events"):
+        raise ValueError("Build has no publishable freshly corroborated events")
+    recent = json.loads((app / "data/dates.json").read_bytes())
+    if not isinstance(recent, list) or not recent or not all(isinstance(d, str) and DATE_PATTERN.fullmatch(d) for d in recent) or latest.get("date") not in recent:
+        raise ValueError("Build emitted an invalid rolling date list")
+    window = calendar_window(latest["date"])
+    qualified = {}
+    for stamp in recent:
+        payload = json.loads((app / "data/archive" / f"{stamp}.json").read_bytes())
+        if payload.get("date") != stamp:
+            raise ValueError("Rolling edition date mismatch")
+        if (payload.get("publication_health") or {}).get("archive_eligible") is True and payload.get("events"):
+            qualified[stamp] = payload
+    new_allowed = set(qualified)
+    if not new_allowed <= set(entries) or set(entries) - set(previous) - new_allowed:
+        raise ValueError("Build would drop a qualified edition or freeze an unqualified edition")
     validate_editions(app, entries)
     sitemap = ET.parse(app / "sitemap.xml")
     tag = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
@@ -83,6 +128,22 @@ def save(state: Path, app: Path) -> None:
             shutil.copyfile(app / name, target)
     if new_dates:
         (state / INDEX).write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for stamp in sorted(window.intersection(qualified)):
+        target = state / timeline_path(stamp)
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            payload = qualified[stamp]
+            summary = {
+                "date": stamp, "generated_at": payload.get("generated_at"),
+                "events": [{k: row[k] for k in TIMELINE_FIELDS if k in row} for row in payload["events"]],
+            }
+            target.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    for old in (state / "timeline").glob("????-??-??.json"):
+        if old.stem not in window:
+            old.unlink()
+    _copy_timeline(state, app, latest["date"])
+    latest["dated_edition_available"] = latest["date"] in entries
+    (app / "data/latest.json").write_text(json.dumps(latest, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> None:

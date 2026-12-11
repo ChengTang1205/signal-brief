@@ -60,6 +60,7 @@ from brief_enhancers import (
     write_pwa_app_bundle,
 )
 from brief_ui import render_brief_html
+from publication_health import PublicationBlocked, assess_publication
 
 
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -1022,7 +1023,7 @@ def run_brief(
         _save_seen(seen_path, seen_map)
 
     for ev in events:
-        ev.pop("_fp", None)
+        ev["event_fingerprint"] = ev.pop("_fp", ev["id"])
 
     # Balanced per-channel reservation: guarantee top 26 events per category, then fill up to max(top_n, 580)
     max_total = max(top_n, 580)
@@ -1043,6 +1044,8 @@ def run_brief(
             final_events.append(ev)
             reserved_ids.add(ev["id"])
     final_events.sort(key=lambda e: (-e["signal_score"], -e["count"], -e["published_ts"], e["title"]))
+
+    publication_health = assess_publication(feed_status, final_events)
 
     # Incremental DeepSeek LLM translation + 1-line impact (with persistent cache & local CTranslate2 fallback)
     translate_ms = 0.0
@@ -1116,6 +1119,7 @@ def run_brief(
         "feeds_ok": feeds_ok,
         "feeds_total": len(feeds),
         "feed_status": feed_status,
+        "publication_health": publication_health,
         "market_ticker": market_ticker,
         "market_pulse": market_pulse,
         "hot_entities": hot_entities,
@@ -1146,7 +1150,9 @@ def run_brief(
         existing_dates = sorted([f.stem for f in arch_dir.glob("????-??-??.json")], reverse=True) if arch_dir.exists() else []
         dates_preview = sorted(set([today_date] + existing_dates), reverse=True)[:7]
         payload["archive_dates"] = dates_preview
-        audio_meta = generate_daily_audio_mp3(payload, app_dir)
+        # On a provisional build, don't synthesize an episode that would point
+        # to a dated page we deliberately have not published.
+        audio_meta = generate_daily_audio_mp3(payload, app_dir, allow_new=publication_health["archive_eligible"])
         if audio_meta:
             payload.update(audio_meta)
         html_standalone = render_brief_html(payload, show_hub_nav=False, standalone_app=True)
@@ -1230,4 +1236,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except PublicationBlocked as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(2) from None

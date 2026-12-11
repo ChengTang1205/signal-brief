@@ -2194,10 +2194,7 @@ function renderTapeAndMarket(isLiveTick = false) {
   document.getElementById("mktCard").style.display = "block";
   const refBtn = document.getElementById("mktRefreshBtn");
   if (refBtn) refBtn.style.display = "inline-flex";
-  const timeTxt = D._quotesLiveTime || (D.generated_at ? D.generated_at.slice(11, 16) : "LIVE");
-  document.getElementById("mktTime").innerHTML = D._quotesLiveTime
-    ? `<span class="mkt-live-dot"></span>${tx("实时", "LIVE")} ${esc(timeTxt)}`
-    : esc(timeTxt);
+  document.getElementById("mktTime").textContent = quotesStatusText();
   const myCntEl = document.getElementById("mktMyCnt");
   if (myCntEl) myCntEl.textContent = String(customTickers.length);
   const myBtn = document.getElementById("mktMyBtn");
@@ -2632,6 +2629,7 @@ async function streamAi(payload, outEl, kind, stopBtn) {
   outEl.classList.add("show");
   outEl.textContent = "正在连线实时分析服务推演中...";
   let acc = "";
+  let completed = false;
   const timeoutId = setTimeout(() => { if (!acc) ctrl.abort(); }, 25000);
   try {
     const resp = await fetch(AI_URL, {
@@ -2655,11 +2653,13 @@ async function streamAi(payload, outEl, kind, stopBtn) {
         const ln = raw.trim();
         if (!ln.startsWith("data:")) continue;
         const ds = ln.slice(5).trim();
-        if (!ds || ds === "[DONE]") continue;
+        if (ds === "[DONE]") { completed = true; continue; }
+        if (!ds) continue;
         try { const p = JSON.parse(ds); if (p.delta) { acc += p.delta; outEl.textContent = acc; } } catch {}
       }
     }
-    if (!acc.trim()) outEl.textContent = "服务已响应但未返回有效正文，请点击重试。";
+    if (!completed) outEl.textContent = tx("分析未完整返回，请重试。", "Analysis was incomplete. Try again.");
+    else if (!acc.trim()) outEl.textContent = "服务已响应但未返回有效正文，请点击重试。";
   } catch (e) {
     if (e.name === "AbortError") {
       if (!acc.trim()) outEl.textContent = "已停止生成。";
@@ -3340,12 +3340,27 @@ function renderAssetCompareChart(hostEl, m, primarySeries, primaryInterval, cmpS
 // ============================================================================
 // GLOBAL MARKET HEATMAP MODAL (45 Assets + Custom Watchlist)
 // ============================================================================
+function quotesStatusText() {
+  const clock = D?._quotesLiveTime ? ` · ${tx("抓取", "fetched")} ${D._quotesLiveTime}` : "";
+  if (D?._quotesStatus === "partial") return tx("部分行情", "Partial quotes") + clock;
+  if (D?._quotesStatus === "ok") return tx("行情数据", "Market quotes") + clock;
+  return tx("行情快照 · 非实时", "Quote snapshot · not live") + clock;
+}
+
+function briefStatusText(brief) {
+  const coverage = brief.publication_health;
+  if (!coverage) return `${brief.feeds_ok}/${brief.feeds_total} ${tx("源", "sources")} · ${brief.generated_at}`;
+  const sources = `${coverage.fresh_feeds}/${brief.feeds_total} ${tx("直连", "fresh sources")} · ${coverage.cached_feeds} ${tx("缓存", "cached")} · ${coverage.failed_feeds} ${tx("失败", "failed")}`;
+  const provisional = coverage.archive_eligible ? "" : ` · ${tx("暂不归档", "provisional")}`;
+  return `${sources} · ${brief.generated_at}${provisional}`;
+}
+
 function openHeatmapModal() {
   const mkt = D?.market_ticker || [];
   if (!mkt.length) { toast("行情尚未加载完成"); return; }
   sbPulse("heatmap_open");
   const timeLbl = document.getElementById("hmTimeLbl");
-  if (timeLbl) timeLbl.textContent = D._quotesLiveTime ? `实时 ${D._quotesLiveTime}` : (D.generated_at || "");
+  if (timeLbl) timeLbl.textContent = quotesStatusText();
 
   const upCnt = mkt.filter(x => Number(x.pct || 0) > 0).length;
   const dnCnt = mkt.filter(x => Number(x.pct || 0) < 0).length;
@@ -5302,7 +5317,7 @@ function applyUiLang(nextLang, persist = true) {
   if (subTitle) subTitle.textContent = tx("每日 08:00 晨报订阅", "Daily Morning Brief");
 
   if (D) {
-    document.getElementById("brandStatus").textContent = `${D.feeds_ok}/${D.feeds_total} ${tx("源", "sources")} · ${D.generated_at}`;
+    document.getElementById("brandStatus").textContent = briefStatusText(D);
     renderAll();
   }
 }
@@ -5409,22 +5424,26 @@ async function refreshLiveQuotes(manual = false) {
     if (extraSyms.length) qs.set("extra", extraSyms.join(","));
     const u = qs.toString() ? `${QUOTES_URL}?${qs.toString()}` : QUOTES_URL;
     const r = await fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined });
-    if (r.ok) {
+    if (!r.ok) throw new Error("Quotes unavailable");
+    {
       const j = await r.json();
-      if (j && Array.isArray(j.quotes) && j.quotes.length >= 10) {
+      if (j && Array.isArray(j.quotes) && j.quotes.length > 0) {
         D.market_ticker = j.quotes;
         if (Array.isArray(j.extra_quotes)) {
           j.extra_quotes.forEach(eq => { extraQuotesMap[eq.symbol] = eq; });
         }
         if (j.pulse && Object.keys(j.pulse).length) D.market_pulse = j.pulse;
-        D._quotesLiveTime = j.updated_hhmm || fmtHHMM(j.updated_ts);
+        D._quotesStatus = j.quote_status === "ok" ? "ok" : "partial";
+        D._quotesLiveTime = j.fetched_at ? j.updated_hhmm || fmtHHMM(j.fetched_at) : "";
         lastQuotesFetchAt = Date.now();
         renderTapeAndMarket(true);
-        if (manual) toast(`已刷新 ${j.quotes.length + (j.extra_quotes ? j.extra_quotes.length : 0)} 个实时行情 (${D._quotesLiveTime})`);
-      }
+        if (manual) toast(`${quotesStatusText()} · ${j.quotes.length + (j.extra_quotes ? j.extra_quotes.length : 0)}`);
+      } else { throw new Error("Empty quote response"); }
     }
   } catch {
-    if (manual) toast("实时行情暂不可达，已保留最近快照");
+    D._quotesStatus = "stale";
+    renderTapeAndMarket(true);
+    if (manual) toast("行情暂不可达，已保留最近快照");
   } finally {
     quotesBusy = false;
     if (btn) { btn.textContent = tx("刷新", "Refresh"); btn.disabled = false; }
@@ -5443,7 +5462,7 @@ fetch(`${DATA_BASE}/data/latest.json?t=${Math.floor(Date.now() / 60000)}`)
   .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
   .then(async json => {
     D = json;
-    document.getElementById("brandStatus").textContent = `${D.feeds_ok}/${D.feeds_total} ${tx("源", "sources")} · ${D.generated_at}`;
+    document.getElementById("brandStatus").textContent = briefStatusText(D);
     if (D.audio_duration_sec) document.getElementById("audioBtnTxt").textContent = `${tx("听早报", "Podcast")} ${fmtDur(D.audio_duration_sec)}`;
     applyUiLang(uiLang, false);
     setTimeout(() => refreshLiveQuotes(false), 600);
