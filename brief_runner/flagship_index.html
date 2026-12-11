@@ -1890,9 +1890,67 @@ window._dropImg = function(img) {
   img.remove();
 };
 
+// BBC feeds sometimes send a 240px rendition. Only change recognized BBC CDN
+// sizes, keeping the photo path and other image locations untouched.
+function heroCoverUrl(source) {
+  try {
+    const image = new URL(source);
+    if (image.protocol !== "https:" || image.hostname !== "ichef.bbci.co.uk" || image.port || image.username || image.password) return source;
+    const rendition = image.pathname.match(/^\/ace\/standard\/(\d+)\/cpsprodpb\//);
+    if (!rendition || Number(rendition[1]) >= 1280) return source;
+    image.pathname = image.pathname.replace(rendition[0], "/ace/standard/1280/cpsprodpb/");
+    return image.href;
+  } catch {
+    return source;
+  }
+}
+
+function heroCoverFits(img) {
+  const frame = img.closest(".hero-media");
+  return !!frame
+    && img.naturalWidth >= Math.max(640, frame.clientWidth)
+    && img.naturalHeight >= Math.max(240, frame.clientHeight);
+}
+
+function guardHeroCover(img) {
+  let timer;
+  let original = img.getAttribute("data-hero-original");
+  function done() {
+    clearTimeout(timer);
+    img.removeEventListener("load", loaded);
+    img.removeEventListener("error", failed);
+  }
+  function failed() {
+    clearTimeout(timer);
+    if (img.isConnected && original) {
+      const fallback = original;
+      original = null;
+      timer = setTimeout(failed, 6500);
+      img.src = fallback;
+      return;
+    }
+    done();
+    if (img.isConnected) window._dropImg(img);
+  }
+  function loaded() {
+    if (!img.isConnected) { done(); return; }
+    if (!heroCoverFits(img)) { failed(); return; }
+    done();
+    img.classList.add("loaded");
+  }
+  img.addEventListener("load", loaded);
+  img.addEventListener("error", failed);
+  timer = setTimeout(failed, 6500);
+  if (img.complete) {
+    if (img.naturalWidth) loaded();
+    else failed();
+  }
+}
+
 function attachImageGuards(root) {
   if (!root) return;
   root.querySelectorAll("img.editorial-img").forEach(img => {
+    if (img.hasAttribute("data-hero-cover")) { guardHeroCover(img); return; }
     if (img.complete && img.naturalWidth > 0) { img.classList.add("loaded"); return; }
     const timer = setTimeout(() => {
       if (!img.complete || img.naturalWidth === 0) window._dropImg(img);
@@ -2430,12 +2488,13 @@ function renderHeroAndFeed() {
     const ld = dispEv(lead);
     const lSaved = !!savedMap[lead.id];
     const hasLeadImg = !!lead.image_url;
+    const coverSrc = hasLeadImg ? heroCoverUrl(lead.image_url) : "";
 
     heroBlock.style.display = "block";
     heroBlock.innerHTML = `
       <article class="hero-lead ${hasLeadImg ? "" : "no-img"}">
         ${hasLeadImg ? `<div class="hero-media" data-open="${esc(lead.id)}">
-          <img class="editorial-img" src="${esc(lead.image_url)}" alt="" loading="eager" referrerpolicy="no-referrer" />
+          <img class="editorial-img" data-hero-cover ${coverSrc !== lead.image_url ? `data-hero-original="${esc(lead.image_url)}"` : ""} src="${esc(coverSrc)}" alt="" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" />
           <span class="hero-badge">头版头条 · ${esc(CAT_LABEL[lead.category] || lead.category)}</span>
           <div class="hero-credit"><span>实景原图 · ${esc(lead.source)}</span><span class="mono">Signal ${Number(lead.signal_score || 0).toFixed(1)}</span></div>
         </div>` : ""}
