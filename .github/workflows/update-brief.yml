@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       deploy_pages: ${{ steps.pages.outputs.enabled }}
@@ -45,6 +46,27 @@ jobs:
           restore-keys: |
             signal-brief-state-
 
+      - name: Restore published daily archive from R2
+        if: vars.DAILY_ARCHIVE_R2_BUCKET != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DAILY_ARCHIVE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DAILY_ARCHIVE_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_ENDPOINT_URL: ${{ vars.DAILY_ARCHIVE_R2_ENDPOINT }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          ARCHIVE_BUCKET: ${{ vars.DAILY_ARCHIVE_R2_BUCKET }}
+        run: |
+          : "${AWS_ACCESS_KEY_ID:?Set DAILY_ARCHIVE_R2_ACCESS_KEY_ID}"
+          : "${AWS_SECRET_ACCESS_KEY:?Set DAILY_ARCHIVE_R2_SECRET_ACCESS_KEY}"
+          : "${AWS_ENDPOINT_URL:?Set DAILY_ARCHIVE_R2_ENDPOINT}"
+          aws s3 cp "s3://${ARCHIVE_BUCKET}/signal-brief/daily-v1.zip" "$RUNNER_TEMP/daily-before.zip" --only-show-errors
+          python3 brief_runner/daily_archive_snapshot.py restore "$RUNNER_TEMP/daily-before.zip"
+
+      - name: Warn if permanent daily archive storage is not configured
+        if: vars.DAILY_ARCHIVE_R2_BUCKET == ''
+        run: |
+          echo "::warning::Permanent daily pages are not persisted. See docs/daily-archive.md."
+
       - name: Install runtime dependencies
         run: python3 -m pip install --quiet opencc-python-reimplemented edge-tts
 
@@ -71,6 +93,20 @@ jobs:
             --feed-cache ~/.cache/daily_brief_feed_cache.json \
             --app-dir dist \
             -o dist/full.html
+
+      - name: Verify and persist published daily archive before deployment
+        if: vars.DAILY_ARCHIVE_R2_BUCKET != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DAILY_ARCHIVE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DAILY_ARCHIVE_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_ENDPOINT_URL: ${{ vars.DAILY_ARCHIVE_R2_ENDPOINT }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          ARCHIVE_BUCKET: ${{ vars.DAILY_ARCHIVE_R2_BUCKET }}
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL || '' }}
+        run: |
+          python3 brief_runner/daily_archive_snapshot.py save "$RUNNER_TEMP/daily-after.zip" --previous "$RUNNER_TEMP/daily-before.zip"
+          aws s3 cp "$RUNNER_TEMP/daily-after.zip" "s3://${ARCHIVE_BUCKET}/signal-brief/daily-v1.zip" --only-show-errors
 
       - name: Optional Telegram Breaking Multi-Source Alert
         env:
