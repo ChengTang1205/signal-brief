@@ -17,7 +17,7 @@
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chengtang1205-signal-brief-e910ef23/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chengtang1205-signal-brief-e910ef23)
 [![Signal Brief MCP connector](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief)
 
-[简体中文](./README.md) · [English](./README_EN.md) · [45 标的百科](https://signal-brief-e8i.pages.dev/asset/) · [每日静态归档](https://signal-brief-e8i.pages.dev/daily/index.html) · [每周精选周刊](https://signal-brief-e8i.pages.dev/weekly/index.html) · [实时 SVG 挂件](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
+[简体中文](./README.md) · [English](./README_EN.md) · [45 标的百科](https://signal-brief-e8i.pages.dev/asset/) · [30 热议实体](https://signal-brief-e8i.pages.dev/entity/) · [永久日刊归档](https://signal-brief-e8i.pages.dev/daily/index.html) · [架构博客](https://signal-brief-e8i.pages.dev/blog/) · [实时 SVG 挂件](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
 
 <br />
 

@@ -13,7 +13,7 @@
 [![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-Live-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
-[简体中文](./README.md) · [English](./README_EN.md) · [45 Core Assets](https://signal-brief-e8i.pages.dev/asset/) · [Live SVG Widgets](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
+[简体中文](./README.md) · [English](./README_EN.md) · [45 Core Assets (EN)](https://signal-brief-e8i.pages.dev/en/asset/) · [30 Entity Timelines](https://signal-brief-e8i.pages.dev/entity/) · [Architecture Blog](https://signal-brief-e8i.pages.dev/blog/zero-cost-serverless-finance-terminal-en.html) · [Live SVG Widgets](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
 
 <br />
 
