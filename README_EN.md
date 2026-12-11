@@ -6,10 +6,10 @@
 
 [![Live Demo EN](https://img.shields.io/badge/Live_Demo-English_UI-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/?lang=en)
 [![Live Demo CN](https://img.shields.io/badge/中文版-signal--brief--e8i.pages.dev-1D4ED8?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
+[![Use this template](https://img.shields.io/badge/Self--Host_in_3_Min-Use_This_Template-16A34A?style=for-the-badge)](https://github.com/ChengTang1205/signal-brief/generate)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-7_Read--Only_Tools-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
 [![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-Listed-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
 [![Signal Brief MCP connector](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief)
-[![Podcast RSS](https://img.shields.io/badge/AI_Podcast-podcast.xml-059669?style=for-the-badge)](https://signal-brief-e8i.pages.dev/podcast.xml)
 [![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-Live-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
@@ -60,9 +60,24 @@
 
 ---
 
-## Public Read-Only Remote MCP Server (7 Tools, Zero API Key)
+## Shareable Live Compare Mode Links
 
-Connect Claude Desktop, Cursor, OpenClaw, or any MCP client directly to Signal Brief's live 116-source news feed, 45-asset quotes, global ticker search, and technical indicators:
+- AI Chip Leaders (1Y): [NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en)
+- China Tech Leaders (1Y): [Tencent vs Alibaba vs PDD ↗](https://signal-brief-e8i.pages.dev/?compare=0700.HK,9988.HK,PDD&range=1Y&lang=en)
+- Macro Hedges (1Y): [Gold vs Bitcoin vs S&P 500 ↗](https://signal-brief-e8i.pages.dev/?compare=GC=F,BTC-USD,^GSPC&range=1Y&lang=en)
+
+---
+
+## Connect to Your AI Assistant (Agent Skill, Remote MCP & Local Stdio)
+
+### 1. Install as an Agent Skill (Claude Code / Cursor / Codex / Antigravity)
+```bash
+npx skills add ChengTang1205/signal-brief
+```
+
+### 2. Zero-Auth Remote MCP Server (7 Read-Only Tools, Zero API Key)
+
+Connect Claude Desktop, Cursor, Windsurf, OpenClaw, or any MCP client directly to Signal Brief's live 116-source news feed, 45-asset quotes, global ticker search, and technical indicators:
 
 ```json
 {
@@ -73,6 +88,19 @@ Connect Claude Desktop, Cursor, OpenClaw, or any MCP client directly to Signal B
   }
 }
 ```
+
+### 3. Local Zero-Dependency Stdio MCP / Docker
+```bash
+npx -y github:ChengTang1205/signal-brief
+
+# Or run via Docker
+docker build -t signal-brief-mcp https://github.com/ChengTang1205/signal-brief.git
+docker run -i --rm signal-brief-mcp
+```
+
+### 4. Productivity Integrations (`integrations/`)
+- **Raycast Script Command** (`integrations/raycast/signal-brief.sh`): Type `sb NVDA` or `sb 0700.HK` for instant price, MA/RSI/MACD & matched headlines.
+- **Obsidian Daily Brief Sync** (`integrations/obsidian/sync_daily_brief.py`): Sync today's digest, market snapshot & Top 15 stories into your Obsidian Vault in 1 command.
 
 Available read-only tools:
 - `get_top_signals` — Deduplicated multi-source news signals across 13 verticals

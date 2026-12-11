@@ -8,9 +8,9 @@
 
 [![Live Demo](https://img.shields.io/badge/在线体验_中文版-signal--brief--e8i.pages.dev-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
 [![English UI](https://img.shields.io/badge/Live_Demo-English_UI-1D4ED8?style=for-the-badge)](https://signal-brief-e8i.pages.dev/?lang=en)
+[![Use this template](https://img.shields.io/badge/3_分钟自建-Use_This_Template-16A34A?style=for-the-badge)](https://github.com/ChengTang1205/signal-brief/generate)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-免费直连_7_工具-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
 [![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-已收录-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
-[![Podcast](https://img.shields.io/badge/双人AI播客-podcast.xml-059669?style=for-the-badge)](https://signal-brief-e8i.pages.dev/podcast.xml)
 [![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-官方已上架-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
@@ -77,9 +77,31 @@
 
 ---
 
-## 公开只读 Remote MCP Server（1 行接入你的 AI Agent）
+## 3 分钟白嫖属于你的 $0 早报机器人（飞书 / 企微 / Telegram / 双人播客）
 
-想让 **Claude Desktop / Cursor / OpenClaw / Cherry Studio / Antigravity** 一句话同时查 **116 源跨语种全球新闻 + 45 核心资产实时行情 + 全球任意股票技术指标（MA/RSI/MACD/52W/YTD）**？无需 API Key，直接复制配置：
+不想只看默认版本，想把 **116 源改成你自己的行业 RSS + 每天 08:30 自动推到你的飞书/企微/Telegram 群 + 自动合成双人语音播客**？全程零服务器费用：
+
+1. 点击顶部绿色按钮 **[Use this template（一键生成你的仓库）](https://github.com/ChengTang1205/signal-brief/generate)**，在 `Settings → Pages` 将 Source 设为 **GitHub Actions**。
+2. 编辑 `brief_runner/feeds.json` 增删你关注的媒体或博客（不改也能直接跑）。
+3. 在 `Settings → Secrets → Actions` 按需填入任意一个推送目标即可每天自动送达：
+   - 飞书群：`FEISHU_WEBHOOK_URL` ｜ 企业微信群：`WECOM_WEBHOOK_URL` ｜ Telegram 图文 + MP3：`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+
+### 可直接分享的交互对比工具链接
+- AI 芯片三巨头 1 年收益对比：[NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y)
+- 中概三杰 1 年收益对比：[腾讯 vs 阿里 vs 拼多多 ↗](https://signal-brief-e8i.pages.dev/?compare=0700.HK,9988.HK,PDD&range=1Y)
+- 避险资产对比：[COMEX 黄金 vs 比特币 vs 标普500 ↗](https://signal-brief-e8i.pages.dev/?compare=GC=F,BTC-USD,^GSPC&range=1Y)
+
+---
+
+## 1 行接入你的 AI 助手（Remote MCP / Agent Skill / 本地 Stdio）
+
+### 方式 A：Agent Skill 一行安装（Claude Code / Cursor / Codex / Antigravity）
+```bash
+npx skills add ChengTang1205/signal-brief
+```
+
+### 方式 B：Remote MCP 免 Key 直连（Claude Desktop / Cursor / Windsurf / Cherry Studio）
+无需安装任何依赖、无需 API Key，直接复制配置即可获得实时 **116 源全球新闻 + 45 核心资产行情 + 全球任意股票技术指标（MA/RSI/MACD/52W/YTD）**：
 
 ```json
 {
@@ -90,6 +112,24 @@
   }
 }
 ```
+
+### 方式 C：本地零依赖 Stdio MCP / Docker 运行
+```bash
+# 零 npm 依赖直接运行本地 stdio MCP 桥接
+npx -y github:ChengTang1205/signal-brief
+
+# 或通过 Docker 容器运行
+docker build -t signal-brief-mcp https://github.com/ChengTang1205/signal-brief.git
+docker run -i --rm signal-brief-mcp
+```
+
+---
+
+## 极客效率集成（Raycast & Obsidian）
+
+零依赖开箱即用，详见 [`integrations/README.md`](./integrations/README.md)：
+- **Raycast Script Command**（`integrations/raycast/signal-brief.sh`）：Mac 上输入 `sb NVDA` 或 `sb 0700.HK`，毫秒弹出实时价、52 周分位、MA20/50/200、RSI(14)、MACD 与当日匹配新闻。
+- **Obsidian 每日笔记自动同步**（`integrations/obsidian/sync_daily_brief.py`）：1 行命令把今日早报摘要、核心行情与 Top 15 要闻写入你的 Obsidian Vault。
 
 内置 **7 个只读 MCP 工具**（通过 Cloudflare Workers Service Binding 零延迟直连行情引擎）：
 - `get_top_signals` — 按 13 个领域拉取高信号去重热点（含中文精译、核心影响与多源视角对比）
@@ -146,11 +186,11 @@ python3 -m http.server 8000 -d dist
 
 香港时间每天 08:00 起，首个成功合成的版本成为当日播客。RSS 中每期的音频地址、标题和提要随该期保存，之后的网页刷新会继续更新文字新闻。`data/daily_brief.mp3` 始终指向最近一期录音。
 
-### 3. 可选：部署 4 个 Cloudflare Workers（零成本 Free Plan 即可运行）
-- `workers/quotes/` — 60 秒实时 45 标的报价、全球搜股 `/search`、1Y 技术指标 `/detail` 与 `3Y/5Y/MAX` 历史 `/history`（零外部密钥，直接 `wrangler deploy`）
+### 3. 可选：一键部署 4 个 Cloudflare Workers（零成本 Free Plan 即可运行）
+- `workers/quotes/` — 60 秒实时 45 标的报价、全球搜股 `/search`、1Y 技术指标 `/detail` 与 `3Y/5Y/MAX` 历史 `/history`（零外部密钥） [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ChengTang1205/signal-brief/tree/main/workers/quotes)
+- `workers/mcp/` — 公开只读 7 工具 Remote MCP Server [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ChengTang1205/signal-brief/tree/main/workers/mcp)
 - `workers/ai_qa/` — 创建 KV Namespace 填入 `wrangler.toml` 后 `wrangler deploy`
-- `workers/subscribe/` — 创建 D1 Database 执行 `schema.sql`，配置 `RESEND_API_KEY` secret 后 `wrangler deploy`
-- `workers/mcp/` — 修改 `SITE_BASE_URL` 并绑定 `signal-brief-quotes` Service Binding 后 `wrangler deploy`
+- `workers/subscribe/` — 创建 D1 Database 执行 `schema.sql`，配置 `RESEND_API_KEY` / `STATS_ADMIN_KEY` secret 后 `wrangler deploy`
 
 ---
 
