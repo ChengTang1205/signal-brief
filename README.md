@@ -13,6 +13,8 @@
 [![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-官方已上架-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chengtang1205-signal-brief-e910ef23/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chengtang1205-signal-brief-e910ef23)
+
 [简体中文](./README.md) · [English](./README_EN.md) · [每日静态归档](https://signal-brief-e8i.pages.dev/daily/index.html) · [每周精选周刊](https://signal-brief-e8i.pages.dev/weekly/index.html) · [邮件晨报样式预览](https://signal-brief-subscribe.signal-brief-ctang.workers.dev/preview)
 
 <br />
