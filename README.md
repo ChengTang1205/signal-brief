@@ -143,6 +143,8 @@ python3 -m http.server 8000 -d dist
 # 浏览器打开 http://localhost:8000
 ```
 
+中英文版保留同一批新闻。英文版优先显示同一事件中匹配的英文原稿，中文独家报道由本地 Argos CTranslate2 模型翻译，原文链接和出处保留在详情中。上面的 `--no-translate` 仅用于快速预览。要在本地启用双向翻译，先运行 `python3 -m pip install ctranslate2 sentencepiece`，再去掉这个选项。首次运行需要下载模型。中译英独立于 DeepSeek，后续构建按原文复用译文。机器翻译可能误译专名和数字，请核对原文。
+
 ### 2. GitHub Pages 与 Cloudflare Pages
 
 1. Fork 本仓库，在 `Settings → Pages` 将 Source 设为 **GitHub Actions**。

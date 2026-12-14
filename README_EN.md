@@ -102,6 +102,8 @@ SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-see
 python3 -m http.server 8000 -d dist
 ```
 
+Both editions keep the same stories. English mode prefers a matching English report in the same group. For Chinese-only coverage it uses an on-device Argos CTranslate2 model at build time, keeping the original publisher and link. For bilingual builds, install `python3 -m pip install ctranslate2 sentencepiece` and omit `--no-translate` from the quick preview above. The first build downloads the models. Chinese-to-English translation uses a local cache and does not need a DeepSeek key. Verify names and figures against the source.
+
 Open http://localhost:8000. The local command skips translation. Use Python 3.12, as in CI.
 
 ## Hosting and delivery

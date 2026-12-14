@@ -75,11 +75,18 @@ jobs:
           fi
           echo "SITE_BASE_URL=${site%/}" >> "$GITHUB_ENV"
 
+      - name: Cache local translation models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/daily_brief_nmt
+          key: signal-brief-ct2-en-zh-zh-en-v2
+
       - name: Restore caches & 7-day archive
         uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cache/daily_brief_trans_cache.json
+            ~/.cache/daily_brief_en_cache.json
             ~/.cache/daily_brief_feed_cache.json
             ~/.cache/daily_brief_market_cache.json
             ~/.cache/daily_brief_img_cache.json
@@ -92,7 +99,7 @@ jobs:
             signal-brief-state-
 
       - name: Install runtime dependencies
-        run: python3 -m pip install --quiet opencc-python-reimplemented edge-tts
+        run: python3 -m pip install --quiet ctranslate2 sentencepiece opencc-python-reimplemented edge-tts
 
       - name: Build bilingual brief, dual-host podcast MP3 & SEO static pages
         env:
@@ -124,6 +131,14 @@ jobs:
 
       - name: Check site assets before deployment
         run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("dist/data/latest.json").read_text())
+          stats = data["english_edition"]
+          if stats["missing_headlines"] > max(2, len(data["events"]) // 50):
+              raise SystemExit("Too many missing English headlines. Keeping the previous deployment.")
+          PY
           for file in index.html pulse.js qrcode.js sitemap.xml tools/index.html tools/dca-calculator/index.html builder/index.html lab/dedup/signal-brief-dedup.zip; do
             test -s "dist/$file" || { echo "::error::Missing $file"; exit 1; }
           done
@@ -149,6 +164,7 @@ jobs:
         with:
           path: |
             ~/.cache/daily_brief_trans_cache.json
+            ~/.cache/daily_brief_en_cache.json
             ~/.cache/daily_brief_feed_cache.json
             ~/.cache/daily_brief_market_cache.json
             ~/.cache/daily_brief_img_cache.json
