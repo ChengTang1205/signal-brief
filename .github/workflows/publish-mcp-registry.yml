@@ -16,7 +16,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check whether this release includes a new MCP version
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(jq -er '.version' server.json)
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" || "${RELEASE_TAG#v}" == "$version" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Website release. Leaving MCP version $version unchanged."
+          fi
+
       - name: Install official mcp-publisher CLI
+        if: steps.version.outputs.publish == 'true'
         env:
           MCP_PUBLISHER_VERSION: v1.8.23
         run: |
@@ -27,9 +40,11 @@ jobs:
           sudo mv mcp-publisher /usr/local/bin/mcp-publisher
 
       - name: Validate server.json
+        if: steps.version.outputs.publish == 'true'
         run: mcp-publisher validate server.json
 
       - name: Authenticate via GitHub OIDC & Publish
+        if: steps.version.outputs.publish == 'true'
         run: |
           mcp-publisher login github-oidc
           mcp-publisher publish server.json

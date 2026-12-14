@@ -1,33 +1,26 @@
-<div align="center">
+# Signal Brief · 信号早报
 
-# Signal Brief (信号早报)
+[简体中文](./README.md) · **English** · [MIT](./LICENSE)
 
-**Zero-server-cost, 30-minute real-time bilingual (CN/EN) AI news terminal, global multi-asset technicals workbench, dual-host podcast & 7-tool public Remote MCP server**
+Read one story across Chinese and international sources, check related market moves, or build your own daily digest from RSS.
 
-[![Live Demo EN](https://img.shields.io/badge/Live_Demo-English_UI-0F4C81?style=for-the-badge)](https://signal-brief-e8i.pages.dev/?lang=en)
-[![Live Demo CN](https://img.shields.io/badge/中文版-signal--brief--e8i.pages.dev-1D4ED8?style=for-the-badge)](https://signal-brief-e8i.pages.dev/)
-[![Use this template](https://img.shields.io/badge/Self--Host_in_3_Min-Use_This_Template-16A34A?style=for-the-badge)](https://github.com/ChengTang1205/signal-brief/generate)
-[![Remote MCP](https://img.shields.io/badge/Remote_MCP-7_Read--Only_Tools-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
-[![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-Listed-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
-[![Signal Brief MCP connector](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief)
-[![Apple Podcasts](https://img.shields.io/badge/Apple_Podcasts-Live-9333EA?style=for-the-badge)](https://podcasts.apple.com/hk/podcast/id6845326834)
-[![License: MIT](https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge)](./LICENSE)
+**[Read today's edition](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · **[Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en&utm_source=github_readme)** · **[Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
 
-[简体中文](./README.md) · [English](./README_EN.md) · [45 Core Assets (EN)](https://signal-brief-e8i.pages.dev/en/asset/) · [30 Entity Timelines](https://signal-brief-e8i.pages.dev/entity/) · [Architecture Blog](https://signal-brief-e8i.pages.dev/blog/zero-cost-serverless-finance-terminal-en.html) · [Live SVG Widgets](https://signal-brief-e8i.pages.dev/widgets/) · [llms.txt](https://signal-brief-e8i.pages.dev/llms.txt)
+The public site tracks 116 sources across 13 sections. The default workflow schedules a refresh every 30 minutes. [Explore tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme) · [Listen on Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
-<br />
+### How well does the grouping work?
 
-[![Signal Brief Live Global Markets & AI Pulse](https://signal-brief-e8i.pages.dev/widgets/pulse.svg)](https://signal-brief-e8i.pages.dev/?lang=en)
+Fourteen companies reported revenue with nearly identical headlines. On that fixed sample, the deduplication change cut incorrect pairings from 56 of 91 to 0 of 91. [Replay the example](https://signal-brief-e8i.pages.dev/lab/dedup/?lang=en&utm_source=github_readme) · [See the sample, limits and test command](./docs/audits/2026-12-dedup.md)
 
-<sub>↑ Auto-updated every 30 minutes — <a href="https://signal-brief-e8i.pages.dev/widgets/">Embed this live SVG pulse card into your GitHub Profile, blog, or Obsidian in 1 line</a></sub>
+### Publish your first edition
 
-<br />
+1. [Create your repository](https://github.com/ChengTang1205/signal-brief/generate) and select **GitHub Actions** under **Settings → Pages → Source**.
+2. Keep the default sources or [customize a preset](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) and replace `brief_runner/feeds.json` with your download.
+3. Choose **Actions → Build & Deploy Signal Brief → Run workflow**. Check the preview log and the Pages URL. Manual runs build the site and preview messages. Scheduled runs deliver to the channels you configure.
+
+The static site and RSS need no paid API key. Hosting and builds use your provider quotas. Optional DeepSeek translation, email delivery and custom domains can incur charges. [Local setup and integrations](#quick-start-local)
 
 <img src="./docs/screenshots/desktop-flagship.png" alt="Signal Brief Desktop Flagship UI" width="880" />
-
-</div>
-
----
 
 ## Screenshots
 
@@ -46,25 +39,11 @@
 
 ---
 
-## What Is Signal Brief?
-
-**Signal Brief** aggregates **116 curated Chinese & English first-hand sources** (including **12 Tier-1 deep essay & research blogs** such as SemiAnalysis, Stratechery, Simon Willison, Ahead of AI, Import AI, Pragmatic Engineer, Benedict Evans, Cloudflare Blog, Martin Fowler & Marginal Revolution, plus **GitHub Trending** and **HuggingFace Daily Papers**) across **13 verticals** every **30 minutes** on a **\$0 serverless stack** (GitHub Actions + Cloudflare Pages / 4 Workers / D1 / KV / Workers AI).
-
-### Key Capabilities
-- **Cross-Lingual Deduplication & Perspective Contrast**: Collapses duplicate CN + EN coverage (~50% noise reduction), visualizes **Ground News**-style `Global vs CN` coverage bars, and renders **Semafor**-style 2-column `Why It Matters | Viewpoints` splits.
-- **45-Asset Real-Time Global Markets + Market Heatmap & Global Ticker Search**: 60-second Cloudflare Edge Worker tracks 45 core assets across 6 tabs + Macro Pulse (10Y-3M spread, VIX, Crypto Fear & Greed) + a **1-click 45-Asset Market Heatmap** (breadth bar, Top 4 Gainers/Losers, sector averages). Built-in global search lets users look up **any** US/HK/A-Share stock, ETF, index, or crypto, pin it to a zero-login **`Custom Watchlist`**, and generate a **1-click AI Daily Portfolio Brief**.
-- **Slide-Over Asset Intelligence Drawer (Compare Mode + Technicals)**: Click any ticker for an instant slide-over with **8 chart timeframes (`1M–MAX`)**, **Compare Mode normalized relative-return (%) overlay** (e.g. `NVDA vs S&P 500`, `Tencent vs HSI` with live Alpha spread & dual hover crosshair), `MA20` overlay, 52-week range percentile, 6-period return strip (`1W/1M/3M/6M/YTD/1Y`), technical dashboard (`MA20/50/200`, `RSI(14)`, `MACD`, 20d volatility), 1-click streaming AI attribution, TradingView / Yahoo Finance links, and matched news.
-- **Flagship Editorial UI (Zero "AI-Slop")**: Combines Yahoo Finance / Bloomberg structural clarity with Financial Times hairline restraint, real news photography, Axios Top-5 Must-Read bar, Particle 3-tab Reader Sheet, Settings popover (Crisp White / Warm Paper / Dark, Heiti / Songti, International vs CN market colors), and a **zero-login `SB1-...` Cross-Device Sync Code**.
-- **Zero-Redirect Streaming AI Q&A & Dual-Host Podcast MP3**: Powered by Cloudflare Workers AI + 24h KV cache; synthesizes a daily 2-host neural podcast MP3 with an Apple Podcasts / Xiaoyuzhou compliant `podcast.xml`.
-- **Full Distribution & SEO Engine**: Cloudflare D1 + Resend daily newsletter, Telegram breaking alerts + morning MP3 push, 1080px browser-rendered editorial PNG share cards, 1-click Obsidian export, RSS feeds, and static SEO `/daily/`, `/weekly/`, `/topic/` pages with `sitemap.xml`.
-
----
-
 ## Shareable Live Compare Mode Links
 
-- AI Chip Leaders (1Y): [NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en)
-- China Tech Leaders (1Y): [Tencent vs Alibaba vs PDD ↗](https://signal-brief-e8i.pages.dev/?compare=0700.HK,9988.HK,PDD&range=1Y&lang=en)
-- Macro Hedges (1Y): [Gold vs Bitcoin vs S&P 500 ↗](https://signal-brief-e8i.pages.dev/?compare=GC=F,BTC-USD,^GSPC&range=1Y&lang=en)
+- AI Chip Leaders (1Y): [NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en&utm_source=github_readme)
+- China Tech Leaders (1Y): [Tencent vs Alibaba vs PDD ↗](https://signal-brief-e8i.pages.dev/?compare=0700.HK,9988.HK,PDD&range=1Y&lang=en&utm_source=github_readme)
+- Macro Hedges (1Y): [Gold vs Bitcoin vs S&P 500 ↗](https://signal-brief-e8i.pages.dev/?compare=GC=F,BTC-USD,^GSPC&range=1Y&lang=en&utm_source=github_readme)
 
 ---
 
@@ -118,16 +97,38 @@ Available read-only tools:
 ```bash
 git clone https://github.com/ChengTang1205/signal-brief.git
 cd signal-brief
-pip install opencc-python-reimplemented edge-tts
-python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o dist/full.html
+python3 -m pip install opencc-python-reimplemented edge-tts
+SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o brief_today.html
 python3 -m http.server 8000 -d dist
 ```
 
-For self-hosting, set the `SITE_BASE_URL` Actions variable to your own public site URL. Leave `PODCAST_ARCHIVE_ORIGIN` empty for the first release. Once your first episode is live, you can set it to the full URL of the directory containing your published `podcast.xml`. The build can then restore earlier recordings if its cache is lost.
+Open http://localhost:8000. The local command skips translation. Use Python 3.12, as in CI.
+
+## Hosting and delivery
+
+GitHub Pages derives the site URL, including the project path. For Cloudflare Pages or another custom host, set the Actions variable `SITE_BASE_URL` to the full public URL.
+
+Configure optional repository secrets in **Settings → Secrets and variables → Actions**. Use `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` or both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Scheduled builds that reach the morning step between 08:20 and 08:45 Hong Kong time attempt delivery. Telegram also receives breaking alerts. To preview without sending, run `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json`.
+
+The static site works without Workers. To enable optional services, configure each Worker separately from GitHub Actions.
+
+- Replace the example URLs in each `wrangler.toml`. Set `SITE_BASE_URL` to your site including the project path. Set `EXTRA_ALLOWED_ORIGINS` to the browser origin, such as `https://example.github.io`. Separate multiple origins with commas.
+- Deploy quotes first. Set the MCP Worker's `QUOTES_API_BASE` to your quotes host and point its `QUOTES_SERVICE` binding to that service.
+- For scheduled email, set `FROM_EMAIL` on the subscription Worker and provide `SIGNAL_SUBSCRIBE_URL` (e.g. `https://mail.example.org/subscribe`) or override the unsubscribe origin with `SUBSCRIBE_ORIGIN` (e.g. `https://mail.example.org`). Self-hosted sites skip scheduled email until the unsubscribe origin is available.
+
+Set your HTTPS endpoints in Actions variables. Use `SIGNAL_AI_URL` ending in `/ask`, `SIGNAL_SUBSCRIBE_URL` ending in `/subscribe`, `SIGNAL_PULSE_URL` ending in `/pulse`, `SIGNAL_QUOTES_BASE` for the quotes host, and `SIGNAL_MCP_URL` ending in `/mcp`.
+
+Leave `PODCAST_ARCHIVE_ORIGIN` empty for the first release. Once your first episode is live, you can set it to the full URL of the directory containing your published `podcast.xml`. The build can then restore earlier recordings if its cache is lost.
 
 If a mirror serves your audio, set `PODCAST_MEDIA_BASE_URL` to its deployment root, including any subpath. The mirror should serve the same `data/archive/podcast/` files and return HTTP 206 for MP3 byte-range requests. The show page and RSS address continue to use `SITE_BASE_URL`.
 
 The first successful recording from 08:00 Hong Kong time becomes that day’s episode. Its RSS title, notes and audio URL stay fixed as the news site updates. The legacy `data/daily_brief.mp3` URL always serves the latest available recording.
+
+## MCP directories
+
+[![Remote MCP](https://img.shields.io/badge/Remote_MCP-7_Read--Only_Tools-7C3AED?style=for-the-badge)](https://signal-brief-mcp.signal-brief-ctang.workers.dev/)
+[![MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-Listed-111827?style=for-the-badge)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ChengTang1205/signal-brief)
+[![Signal Brief MCP connector](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ChengTang1205/signal-brief)
 
 ## License
 
