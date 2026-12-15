@@ -6,7 +6,7 @@ Read one story across Chinese and international sources, check related market mo
 
 **[Read today's edition](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · **[Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en&utm_source=github_readme)** · **[Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
 
-The public site tracks 116 sources across 13 sections. The default workflow schedules a refresh every 30 minutes. [Explore tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme) · [Listen on Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
+The public site tracks **120 curated sources** across 13 sections (including NBA & 12 top deep-essay feeds), refreshing every 30 minutes with a 55 KB gzip progressive first paint (83% lighter). [Explore 20 comparisons & calculators](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme) · [English Hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Listen on Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
 ### How well does the grouping work?
 
@@ -39,11 +39,12 @@ The static site, RSS, and on-device translation need no paid API key. For editor
 
 ---
 
-## Shareable Live Compare Mode Links
+## 20 Stock, ETF & Crypto Comparison Pages + Tools
 
-- AI Chip Leaders (1Y): [NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en&utm_source=github_readme)
-- China Tech Leaders (1Y): [Tencent vs Alibaba vs PDD ↗](https://signal-brief-e8i.pages.dev/?compare=0700.HK,9988.HK,PDD&range=1Y&lang=en&utm_source=github_readme)
-- Macro Hedges (1Y): [Gold vs Bitcoin vs S&P 500 ↗](https://signal-brief-e8i.pages.dev/?compare=GC=F,BTC-USD,^GSPC&range=1Y&lang=en&utm_source=github_readme)
+- AI & Semis: [NVDA vs AMD ↗](https://signal-brief-e8i.pages.dev/compare/nvda-vs-amd/?lang=en&utm_source=github_readme) · [NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?lang=en&utm_source=github_readme) · [TSM vs ASML ↗](https://signal-brief-e8i.pages.dev/compare/tsm-vs-asml/?lang=en&utm_source=github_readme)
+- ETFs & Mega-Caps: [SPY vs QQQ ↗](https://signal-brief-e8i.pages.dev/compare/spy-vs-qqq/?lang=en&utm_source=github_readme) · [QQQ vs VOO ↗](https://signal-brief-e8i.pages.dev/compare/qqq-vs-voo/?lang=en&utm_source=github_readme) · [AAPL vs MSFT ↗](https://signal-brief-e8i.pages.dev/compare/aapl-vs-msft/?lang=en&utm_source=github_readme) · [TSLA vs BYD ↗](https://signal-brief-e8i.pages.dev/compare/tsla-vs-byd/?lang=en&utm_source=github_readme)
+- China/HK & Macro: [Tencent vs Alibaba ↗](https://signal-brief-e8i.pages.dev/compare/0700-hk-vs-9988-hk/?lang=en&utm_source=github_readme) · [Bitcoin vs Gold ↗](https://signal-brief-e8i.pages.dev/compare/btc-vs-gold/?lang=en&utm_source=github_readme) · [S&P 500 vs Hang Seng ↗](https://signal-brief-e8i.pages.dev/compare/gspc-vs-hsi/?lang=en&utm_source=github_readme)
+- Zero-account retention: installable **PWA** + one-click **08:30 daily calendar reminder (`.ics`)** + [all 20 comparisons & DCA/compound calculators ↗](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
 
 ---
 
@@ -56,7 +57,7 @@ npx skills add ChengTang1205/signal-brief
 
 ### 2. Zero-Auth Remote MCP Server (7 Read-Only Tools, Zero API Key)
 
-Connect Claude Desktop, Cursor, Windsurf, OpenClaw, or any MCP client directly to Signal Brief's live 116-source news feed, 45-asset quotes, global ticker search, and technical indicators:
+Connect Claude Desktop, Cursor, Windsurf, OpenClaw, or any MCP client directly to Signal Brief's live 120-source news feed, 45-asset quotes, global ticker search, and technical indicators:
 
 ```json
 {

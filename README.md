@@ -6,7 +6,7 @@
 
 **[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · **[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&utm_source=github_readme)** · **[定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)**
 
-公开站配置了 116 个信源，覆盖 13 个频道。默认工作流每 30 分钟调度一次。[浏览工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
+公开站配置了 **120 个一手信源**（覆盖 13 个频道，含 NBA 专项与 12 个顶级深度长文池）。默认工作流每 30 分钟调度一次，首屏渐进加载仅 55 KB gzip（提速 83%）。[浏览 20 组对比与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
 
 ### 14 家公司的营收公告，怎样避免被合成一条？
 
@@ -43,21 +43,22 @@
 
 | 模块 | 能力亮点 |
 | :--- | :--- |
-| **116 源 × 13 大板块（含顶级深度长文池）** | 覆盖金融宏观、AI 科技、新能源智驾、开发安全（含 **GitHub Trending** & **HuggingFace Daily Papers**）、创投出海等 13 板块；精选接入 **SemiAnalysis、Stratechery、Simon Willison、Ahead of AI、Import AI、One Useful Thing、Benedict Evans、Pragmatic Engineer、Cloudflare Blog、Martin Fowler、Marginal Revolution、阮一峰的网络日志** 等 12 个顶级长文博客（7 天保鲜），支持一键 **`仅深度长文`** 筛选 |
+| **120 源 × 13 大板块（含 NBA 与顶级深度长文池）** | 覆盖金融宏观、AI 科技、新能源智驾、开发安全（含 **GitHub Trending** & **HuggingFace Daily Papers**）、体育（含 **NBA 中文与外网 4 大专项源**）、创投出海等 13 板块；精选接入 **SemiAnalysis、Stratechery、Simon Willison、Ahead of AI、Import AI、One Useful Thing、Benedict Evans、Pragmatic Engineer、Cloudflare Blog、Martin Fowler、Marginal Revolution、阮一峰的网络日志** 等深度长文博客（7 天保鲜），支持一键 **`仅深度长文`** 筛选 |
 | **跨语种去重 × Ground News × Semafor** | 本地语义与实体锚点聚类，合并重复报道并过滤广告；可视化 **「外媒 vs 中文源」跨语种覆盖条**，对前 30 条多源热点自动生成 Semafor 式 **「核心影响 ｜ 多源视角」** 结构化双栏 |
 | **45 核心标的 × 60 秒刷新行情 & 全市场热力一览** | 覆盖全球股指（9）、AI 科技（10）、中港龙头（腾讯/阿里/小米/美团/比亚迪/中芯/茅台/宁德）、利率恐慌（美债 3M–30Y / VIX / DXY）、大宗外汇（8）与加密（4）；内置 **美债 10Y-3M 利差、VIX、加密情绪**、日内分时 Sparkline 与 **「全市场热力一览 & 领涨/领跌 Top 4」**，页面在前台时每 60 秒尝试刷新，报价时间取决于数据源 |
 | **标的侧滑情报抽屉（8 周期 + 归一化对比 + 技术面）** | 点击标的展开：**`1M / 3M / 6M / YTD / 1Y / 3Y / 5Y / 全部(MAX)`** 交互式走势图，支持 **Compare Mode 归一化收益对比叠加**（如 `英伟达 vs 标普500`、`腾讯 vs 恒生指数`，对比区间收益差）、**52 周位置条**、**`MA20/50/200` / `RSI(14)` / `MACD` / `20 日波动率`**、**一键 AI 归因**、TradingView / Yahoo 财报直达与关联新闻 |
 | **全球任意股票搜索 + 自选 AI 简报** | 在行情卡片内直接中英文搜索全球任意美/港/A 股、ETF、指数或加密资产（支持 6 位 A 股与 4 位港股代码自动补全），一键收入 **「自选」** 并 60 秒自动刷新；提供 **「一键生成自选今日 AI 简报」**，将持仓涨跌与当日相关快讯合并成 3 段式个人盘前/盘后简报 |
 | **旗舰报刊门户 UI（去 AI 模板感）** | 融合 Yahoo Finance / Bloomberg 骨架与 FT 极细分割线克制审美：实景新闻封面图、Axios 今日 5 大必读条、Particle 三标签精读抽屉；右上角「设置」集成 **纯白/暖纸/暗夜三主题、黑体/宋体、国际绿涨红跌 / A 股红涨绿跌、双语显示** 及 **免登录跨设备同步码（`SB1-...`）** |
 | **站内流式 AI 追问 & 双人播客 MP3** | 单篇追问 + AI 总编全局对话（Cloudflare Workers AI + 24h KV 边缘共享缓存）；每日自动合成「女主播晓晴 × 男分析师林远」双人对话 MP3 并输出合规 `podcast.xml`（含 1400×1400 封面，可直投小宇宙 / Apple Podcasts） |
-| **自选关注、分享海报与完整分发** | 免登录「我的关注」关键词与 `!屏蔽词` 过滤；`?event=<id>` 单条直达深链；一键存入 **Obsidian**；纯前端 Canvas 生成 1080px 报刊风 PNG 分享卡片；Cloudflare D1 + Resend 08:00 邮件晨报、Telegram 突发/早报推送、RSS 与 `/daily/` `/weekly/` `/topic/` SEO 归档 |
+| **自选关注、零账号留存与完整分发** | 免登录「我的关注」关键词与 `!屏蔽词` 过滤；支持一键 **「固定到桌面 (PWA)」** 与下载 **「08:30 每日日历提醒 (.ics)」**；`?event=<id>` 单条直达深链；一键存入 **Obsidian**；纯前端 Canvas 生成 1080px 报刊风 PNG 分享卡片；独立 Git 归档分支永久保留每日归档、20 组 `/compare/` 收益对比页与定投/复利计算器、Telegram 突发/早报推送与 13 频道 RSS |
 
 ---
 
-### 可直接分享的交互对比工具链接
-- AI 芯片三巨头 1 年收益对比：[NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&utm_source=github_readme)
-- 中概三杰 1 年收益对比：[腾讯 vs 阿里 vs 拼多多 ↗](https://signal-brief-e8i.pages.dev/?compare=0700.HK,9988.HK,PDD&range=1Y&utm_source=github_readme)
-- 避险资产对比：[COMEX 黄金 vs 比特币 vs 标普500 ↗](https://signal-brief-e8i.pages.dev/?compare=GC=F,BTC-USD,^GSPC&range=1Y&utm_source=github_readme)
+### 可直接分享的 20 组热门标的对比页与金融工具
+- AI 芯片对比：[NVDA vs AMD ↗](https://signal-brief-e8i.pages.dev/compare/nvda-vs-amd/?utm_source=github_readme) · [NVDA vs TSM vs AVGO ↗](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?utm_source=github_readme) · [TSM vs ASML ↗](https://signal-brief-e8i.pages.dev/compare/tsm-vs-asml/?utm_source=github_readme)
+- 美股 ETF 与科技巨头：[SPY vs QQQ ↗](https://signal-brief-e8i.pages.dev/compare/spy-vs-qqq/?utm_source=github_readme) · [QQQ vs VOO ↗](https://signal-brief-e8i.pages.dev/compare/qqq-vs-voo/?utm_source=github_readme) · [AAPL vs MSFT ↗](https://signal-brief-e8i.pages.dev/compare/aapl-vs-msft/?utm_source=github_readme) · [TSLA vs 比亚迪 ↗](https://signal-brief-e8i.pages.dev/compare/tsla-vs-byd/?utm_source=github_readme)
+- 中港 A 股与大类资产：[腾讯 vs 阿里 ↗](https://signal-brief-e8i.pages.dev/compare/0700-hk-vs-9988-hk/?utm_source=github_readme) · [茅台 vs 宁德时代 ↗](https://signal-brief-e8i.pages.dev/compare/600519-ss-vs-300750-sz/?utm_source=github_readme) · [比特币 vs 黄金 ↗](https://signal-brief-e8i.pages.dev/compare/btc-vs-gold/?utm_source=github_readme) · [标普500 vs 恒生指数 ↗](https://signal-brief-e8i.pages.dev/compare/gspc-vs-hsi/?utm_source=github_readme)
+- [浏览全部 20 组对比页 + 复利/定投计算器 ↗](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
 
 ---
 
@@ -69,7 +70,7 @@ npx skills add ChengTang1205/signal-brief
 ```
 
 ### 方式 B：Remote MCP 免 Key 直连（Claude Desktop / Cursor / Windsurf / Cherry Studio）
-无需安装任何依赖、无需 API Key，直接复制配置即可获得实时 **116 源全球新闻 + 45 核心资产行情 + 全球任意股票技术指标（MA/RSI/MACD/52W/YTD）**：
+无需安装任何依赖、无需 API Key，直接复制配置即可获得实时 **120 源全球新闻 + 45 核心资产行情 + 全球任意股票技术指标（MA/RSI/MACD/52W/YTD）**：
 
 ```json
 {
