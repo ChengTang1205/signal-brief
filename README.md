@@ -18,7 +18,7 @@
 2. 保留默认信源，或[选择场景并定制关键词](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)，用下载的文件替换 `brief_runner/feeds.json`。
 3. 在 **Actions → Build & Deploy Signal Brief → Run workflow** 启动首次构建，查看推送预览日志和 Pages 地址。手动运行会发布网站并预览消息，定时运行会按配置推送。
 
-静态网站和 RSS 无需付费 API 密钥，构建和托管会消耗平台额度。选配 DeepSeek 翻译、邮件服务或独立域名可能产生费用。[查看部署与推送配置](#部署与推送配置)
+静态网站、RSS 与双语本地翻译无需付费 API 密钥；如需启用 AI 主编精译、每日 60 秒总览与多源视角对比，**现已原生支持 Google AI Studio 免费层（`GEMINI_API_KEY`，默认 `gemini-3.5-flash-lite`，配合 7 天增量缓存与分层策略实现真 $0 运行）**，也兼容 DeepSeek。[查看部署与推送配置](#部署与推送配置)
 
 <img src="./docs/screenshots/desktop-flagship.png" alt="信号早报桌面端旗舰界面：跨语种验证条、Semafor 双栏影响视角与 45 全球实时行情" width="900" />
 
@@ -143,13 +143,14 @@ python3 -m http.server 8000 -d dist
 # 浏览器打开 http://localhost:8000
 ```
 
-中英文版保留同一批新闻。英文版优先显示同一事件中匹配的英文原稿，中文独家报道由本地 Argos CTranslate2 模型翻译，原文链接和出处保留在详情中。上面的 `--no-translate` 仅用于快速预览。要在本地启用双向翻译，先运行 `python3 -m pip install ctranslate2 sentencepiece`，再去掉这个选项。首次运行需要下载模型。中译英独立于 DeepSeek，后续构建按原文复用译文。机器翻译可能误译专名和数字，请核对原文。
+中英文版保留同一批新闻。英文版优先显示同一事件中匹配的英文原稿；配置免费 `GEMINI_API_KEY` 后，中文总览、13 频道精要与 Top 45 高信号中文独家报道会自动由 `gemini-3.5-flash-lite` 增量精译，其余长尾或无 Key 时由本地 Argos CTranslate2 模型兜底并保留原文链接与出处。上面的 `--no-translate` 仅用于快速预览。要在本地启用本地兜底翻译，先运行 `python3 -m pip install ctranslate2 sentencepiece`，再去掉这个选项。机器翻译可能误译专名和数字，请核对原文。
 
 ### 2. GitHub Pages 与 Cloudflare Pages
 
 1. Fork 本仓库，在 `Settings → Pages` 将 Source 设为 **GitHub Actions**。
 2. 按需在 `Settings → Secrets and variables → Actions` 配置：
-   - `DEEPSEEK_API_KEY`（可选）：启用高质量中英增量精译、核心影响、多源视角对比与催化日程（可留空）
+   - `GEMINI_API_KEY`（推荐 · **免费层 $0**）：在 [Google AI Studio](https://aistudio.google.com/apikey) 免费申请，自动使用 `gemini-3.5-flash-lite`（带 7 天增量缓存与 Top 分层限流）启用中英双向 AI 主编精译、核心影响、多源视角对比与催化日程
+   - `DEEPSEEK_API_KEY`（可选）：作为备选 OpenAI 兼容模型（未配置 `GEMINI_API_KEY` 时生效，可留空）
    - `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（可选）：自动同步部署至 Cloudflare Pages
    - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`（可选）：启用多源突发快讯与晨报推送，当日语音生成成功后附上 MP3
    - `FEISHU_WEBHOOK_URL` / `WECOM_WEBHOOK_URL`（可选）：飞书 / 企业微信晨报卡片推送

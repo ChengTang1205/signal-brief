@@ -18,7 +18,7 @@ Fourteen companies reported revenue with nearly identical headlines. On that fix
 2. Keep the default sources or [customize a preset](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) and replace `brief_runner/feeds.json` with your download.
 3. Choose **Actions → Build & Deploy Signal Brief → Run workflow**. Check the preview log and the Pages URL. Manual runs build the site and preview messages. Scheduled runs deliver to the channels you configure.
 
-The static site and RSS need no paid API key. Hosting and builds use your provider quotas. Optional DeepSeek translation, email delivery and custom domains can incur charges. [Local setup and integrations](#quick-start-local)
+The static site, RSS, and on-device translation need no paid API key. For editorial-grade bilingual summaries, impact splits, and multi-source angles, **Signal Brief now supports the free Google AI Studio tier (`GEMINI_API_KEY`, defaulting to `gemini-3.5-flash-lite` with 7-day incremental caching and tiered quotas for $0/month operation)**, with DeepSeek as an optional alternative. [Local setup and integrations](#quick-start-local)
 
 <img src="./docs/screenshots/desktop-flagship.png" alt="Signal Brief Desktop Flagship UI" width="880" />
 
@@ -102,7 +102,7 @@ SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-see
 python3 -m http.server 8000 -d dist
 ```
 
-Both editions keep the same stories. English mode prefers a matching English report in the same group. For Chinese-only coverage it uses an on-device Argos CTranslate2 model at build time, keeping the original publisher and link. For bilingual builds, install `python3 -m pip install ctranslate2 sentencepiece` and omit `--no-translate` from the quick preview above. The first build downloads the models. Chinese-to-English translation uses a local cache and does not need a DeepSeek key. Verify names and figures against the source.
+Both editions keep the same stories. English mode prefers a matching English report in the same group. When `GEMINI_API_KEY` is configured (free tier on [Google AI Studio](https://aistudio.google.com/apikey)), the editorial digest, all 13 channel briefs, catalyst calendar, and top Chinese-only stories are translated incrementally via `gemini-3.5-flash-lite`, with an on-device Argos CTranslate2 model as automatic fallback for tail stories or keyless builds. For local on-device translation, install `python3 -m pip install ctranslate2 sentencepiece` and omit `--no-translate` from the quick preview above. Always verify names and figures against the linked source.
 
 Open http://localhost:8000. The local command skips translation. Use Python 3.12, as in CI.
 
@@ -110,7 +110,7 @@ Open http://localhost:8000. The local command skips translation. Use Python 3.12
 
 GitHub Pages derives the site URL, including the project path. For Cloudflare Pages or another custom host, set the Actions variable `SITE_BASE_URL` to the full public URL.
 
-Configure optional repository secrets in **Settings → Secrets and variables → Actions**. Use `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` or both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Scheduled builds that reach the morning step between 08:20 and 08:45 Hong Kong time attempt delivery. Telegram also receives breaking alerts. To preview without sending, run `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json`.
+Configure optional repository secrets in **Settings → Secrets and variables → Actions**. Set `GEMINI_API_KEY` (free tier on Google AI Studio, `$0/month` with incremental caching; optional override via `GEMINI_MODEL` variable) or `DEEPSEEK_API_KEY` for AI editorial summaries and bilingual translation. For delivery, use `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` or both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Scheduled builds that reach the morning step between 08:20 and 08:45 Hong Kong time attempt delivery. Telegram also receives breaking alerts. To preview without sending, run `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json`.
 
 The static site works without Workers. To enable optional services, configure each Worker separately from GitHub Actions.
 
