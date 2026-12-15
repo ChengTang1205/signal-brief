@@ -2,19 +2,19 @@
 
 [简体中文](./README.md) · **English** · [MIT](./LICENSE)
 
-Read one story across Chinese and international sources, check related market moves, or build your own daily digest from RSS.
+Read the same story across Chinese and English sources. Signal Brief groups related headlines, links back to each publisher and lets you publish a daily digest from your own RSS feeds.
 
-**[Read today's edition](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · **[Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme)** · **[Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
+**[Read today’s briefing](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
 
-**v1.4.1** · [Compare reporting on one event](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme)
+### Try the news deduplication lab
 
-Each story has a bilingual permalink and links to its sources. The 20 comparison pages use daily closes from shared trading dates and show the data date. Missing prices stay unavailable. Set `SIGNAL_COMPARE_SNAPSHOTS=1` to include price snapshots in local builds. Preset links omit custom feeds and keywords.
+[<img src="./brief_runner/lab/cards/revenue-en.png" width="620" alt="14 November revenue headlines. One archived group becomes 14 in a Python replay. Open the interactive example." />](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme)
 
-The public site tracks **120 curated sources** across 13 sections (including NBA & 12 top deep-essay feeds), refreshing every 30 minutes with a 55 KB gzip progressive first paint (83% lighter). [Explore 20 comparisons & calculators](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme) · [English Hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Listen on Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
+[Replay the 14 revenue reports](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or try [two AI launches and a review](https://signal-brief-e8i.pages.dev/en/lab/dedup/models/?utm_source=github_readme), [market alerts](https://signal-brief-e8i.pages.dev/en/lab/dedup/markets/?utm_source=github_readme) and [seven merger headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). Switch between the archive and replay, or download the Python code and run it offline with your own titles. No API key required.
 
-### How well does the grouping work?
+The diagram counts groups. A [separate audit](./docs/audits/2026-12-dedup.md) measured incorrect pairings on a fixed sample of 91 pairs and found 56 before the change and 0 after. [See the tests](./tests/test_news_dedup_engine.py) or star the repository to revisit the examples.
 
-Fourteen companies reported revenue with nearly identical headlines. On that fixed sample, the deduplication change cut incorrect pairings from 56 of 91 to 0 of 91. [Replay the example](https://signal-brief-e8i.pages.dev/lab/dedup/?lang=en&utm_source=github_readme) · [See the sample, limits and test command](./docs/audits/2026-12-dedup.md)
+**[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · The public site covers **120 sources in 13 sections** on a 30-minute schedule. [Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme) · [English hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
 ### Publish your first edition
 
@@ -23,6 +23,8 @@ Fourteen companies reported revenue with nearly identical headlines. On that fix
 3. Choose **Actions → Build & Deploy Signal Brief → Run workflow**. Check the preview log and the Pages URL. Manual runs build the site and preview messages. Scheduled runs deliver to the channels you configure.
 
 The static site, RSS, and on-device translation need no paid API key. For editorial-grade bilingual summaries, impact splits, and multi-source angles, **Signal Brief now supports the free Google AI Studio tier (`GEMINI_API_KEY`, defaulting to `gemini-3.5-flash-lite` with 7-day incremental caching and tiered quotas for $0/month operation)**, with DeepSeek as an optional alternative. [Local setup and integrations](#quick-start-local)
+
+Each story has a bilingual permalink and links to its sources. The 20 comparison pages use daily closes from shared trading dates and show the data date. Missing prices stay unavailable. Set `SIGNAL_COMPARE_SNAPSHOTS=1` to include price snapshots in local builds. Preset links omit custom feeds and keywords.
 
 <img src="./docs/screenshots/desktop-flagship.png" alt="Signal Brief Desktop Flagship UI" width="880" />
 

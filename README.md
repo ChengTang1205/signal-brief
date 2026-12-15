@@ -2,19 +2,19 @@
 
 **简体中文** · [English](./README_EN.md) · [MIT 开源协议](./LICENSE)
 
-同一件事，中外媒体各自怎么报道？把相关报道合到一起，读完就能查看关联行情，也能用自己的 RSS 源做一份每日早报。
+同一条新闻，中外媒体各自关注什么？信号早报把相关报道放在一起，保留每家媒体的原文链接。你也可以用自己的 RSS 信源，在 GitHub 上自动发布一份双语早报。
 
-**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · **[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme)** · **[定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)**
+**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · [对照各家报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme) · [看行情与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
 
-**v1.4.1** · [同一件事，各家媒体怎么报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme)
+### 试试新闻去重实验室
 
-多源专题提供中英文独立链接和原始报道。20 组金融对比按共同交易日展示收盘价变化、最大回撤和数据日期，缺失时标明不可用。本地构建可设置 `SIGNAL_COMPARE_SNAPSHOTS=1` 生成行情快照。模板链接不包含私人信源或关键词。
+[<img src="./brief_runner/lab/cards/revenue-zh.png" width="620" alt="14 条月营收标题在原始归档中挤进同一组，Python 回放分成 14 组。点击体验。" />](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)
 
-公开站配置了 **120 个一手信源**（覆盖 13 个频道，含 NBA 专项与 12 个顶级深度长文池）。默认工作流每 30 分钟调度一次，首屏渐进加载仅 55 KB gzip（提速 83%）。[浏览 20 组对比与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
+[回放 14 家公司的营收公告](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)，或试试[两款 AI 产品与一篇实测](https://signal-brief-e8i.pages.dev/lab/dedup/models/?utm_source=github_readme)、[价格突破快讯](https://signal-brief-e8i.pages.dev/lab/dedup/markets/?utm_source=github_readme)和[同一场并购谈判的七种写法](https://signal-brief-e8i.pages.dev/lab/dedup/merger/?utm_source=github_readme)。在浏览器里切换原始归档和回放，也能下载 Python 代码，用自己的标题离线试一次，无需 API 密钥。
 
-### 14 家公司的营收公告，怎样避免被合成一条？
+图中展示的是分组数。[另一次固定样本审计](./docs/audits/2026-12-dedup.md)对比了 91 对营收标题，误合并从 56 对降到 0 对。[查看回归测试](./tests/test_news_dedup_engine.py)，或给仓库点个 Star，方便下次取用。
 
-在这组固定样本的 91 对报道中，改进后的去重规则把误合并从 56 对降至 0 对。[交互回放](https://signal-brief-e8i.pages.dev/lab/dedup/?utm_source=github_readme) · [查看样本、局限与复核命令](./docs/audits/2026-12-dedup.md)
+**[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · 公开站配置了 **120 个信源，覆盖 13 个频道**，默认每 30 分钟调度一次。[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
 
 ### 发布第一份早报
 
@@ -23,6 +23,8 @@
 3. 在 **Actions → Build & Deploy Signal Brief → Run workflow** 启动首次构建，查看推送预览日志和 Pages 地址。手动运行会发布网站并预览消息，定时运行会按配置推送。
 
 静态网站、RSS 与双语本地翻译无需付费 API 密钥；如需启用 AI 主编精译、每日 60 秒总览与多源视角对比，**现已原生支持 Google AI Studio 免费层（`GEMINI_API_KEY`，默认 `gemini-3.5-flash-lite`，配合 7 天增量缓存与分层策略实现真 $0 运行）**，也兼容 DeepSeek。[查看部署与推送配置](#部署与推送配置)
+
+多源专题提供中英文独立链接和原始报道。20 组金融对比按共同交易日展示收盘价变化、最大回撤和数据日期，缺失时标明不可用。本地构建可设置 `SIGNAL_COMPARE_SNAPSHOTS=1` 生成行情快照。模板链接不包含私人信源或关键词。
 
 <img src="./docs/screenshots/desktop-flagship.png" alt="信号早报桌面端旗舰界面：跨语种验证条、Semafor 双栏影响视角与 45 全球实时行情" width="900" />
 
