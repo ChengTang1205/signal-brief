@@ -115,7 +115,7 @@ docker run -i --rm signal-brief-mcp
 
 ```mermaid
 flowchart LR
-  A["116 个中英文一手源<br/>RSS + 深度长文 + GitHub + HF Papers"] --> B["GitHub Actions (每 30 分钟)<br/>跨语种去重 · OpenCC · 增量精译 · 多期播客归档"]
+  A["120 个中英文一手源<br/>RSS + 深度长文 + NBA + GitHub + HF Papers"] --> B["GitHub Actions (每 30 分钟)<br/>跨语种去重 · 免费 Gemini · 增量精译 · 多期播客归档"]
   B --> C["双人对话 MP3 (edge-tts)<br/>+ 1400×1400 播客封面"]
   B --> D["静态 PWA + SEO 引擎<br/>/daily/ · /weekly/ · /topic/ · RSS · Sitemap"]
   D --> E["Cloudflare Pages / GitHub Pages<br/>全球边缘分发"]
