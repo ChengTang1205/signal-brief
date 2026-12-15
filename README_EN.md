@@ -4,7 +4,11 @@
 
 Read one story across Chinese and international sources, check related market moves, or build your own daily digest from RSS.
 
-**[Read today's edition](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · **[Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&lang=en&utm_source=github_readme)** · **[Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
+**[Read today's edition](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · **[Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme)** · **[Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
+
+**v1.4.1** · [Compare reporting on one event](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme)
+
+Each story has a bilingual permalink and links to its sources. The 20 comparison pages use daily closes from shared trading dates and show the data date. Missing prices stay unavailable. Set `SIGNAL_COMPARE_SNAPSHOTS=1` to include price snapshots in local builds. Preset links omit custom feeds and keywords.
 
 The public site tracks **120 curated sources** across 13 sections (including NBA & 12 top deep-essay feeds), refreshing every 30 minutes with a 55 KB gzip progressive first paint (83% lighter). [Explore 20 comparisons & calculators](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme) · [English Hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Listen on Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
@@ -102,6 +106,8 @@ python3 -m pip install opencc-python-reimplemented edge-tts
 SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o brief_today.html
 python3 -m http.server 8000 -d dist
 ```
+
+The quick preview uses `--no-translate` and displays headlines in their original language.
 
 Both editions keep the same stories. English mode prefers a matching English report in the same group. When `GEMINI_API_KEY` is configured (free tier on [Google AI Studio](https://aistudio.google.com/apikey)), the editorial digest, all 13 channel briefs, catalyst calendar, and top Chinese-only stories are translated incrementally via `gemini-3.5-flash-lite`, with an on-device Argos CTranslate2 model as automatic fallback for tail stories or keyless builds. For local on-device translation, install `python3 -m pip install ctranslate2 sentencepiece` and omit `--no-translate` from the quick preview above. Always verify names and figures against the linked source.
 

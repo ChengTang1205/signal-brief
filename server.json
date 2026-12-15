@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ChengTang1205/signal-brief",
   "title": "Signal Brief · 信号早报",
-  "description": "Free bilingual (CN/EN) 116-source finance & AI news, 45 live quotes & global stock technicals.",
+  "description": "Free bilingual (CN/EN) 120-source finance & AI news, 45 live quotes & global stock technicals.",
   "repository": {
     "url": "https://github.com/ChengTang1205/signal-brief",
     "source": "github"

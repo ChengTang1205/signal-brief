@@ -1,7 +1,7 @@
 {
   "name": "signal-brief-mcp",
   "version": "1.3.0",
-  "description": "Zero-dependency local stdio MCP bridge for Signal Brief (116-source bilingual global news, 45-asset live market pulse, global ticker search, technical indicators, 7-day entity timelines & macro catalysts).",
+  "description": "Zero-dependency local stdio MCP bridge for Signal Brief (120-source bilingual global news, 45-asset live market pulse, global ticker search, technical indicators, 7-day entity timelines & macro catalysts).",
   "type": "module",
   "license": "MIT",
   "bin": {

@@ -4,7 +4,11 @@
 
 同一件事，中外媒体各自怎么报道？把相关报道合到一起，读完就能查看关联行情，也能用自己的 RSS 源做一份每日早报。
 
-**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · **[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/?compare=NVDA,TSM,AVGO&range=1Y&utm_source=github_readme)** · **[定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)**
+**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · **[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme)** · **[定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)**
+
+**v1.4.1** · [同一件事，各家媒体怎么报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme)
+
+多源专题提供中英文独立链接和原始报道。20 组金融对比按共同交易日展示收盘价变化、最大回撤和数据日期，缺失时标明不可用。本地构建可设置 `SIGNAL_COMPARE_SNAPSHOTS=1` 生成行情快照。模板链接不包含私人信源或关键词。
 
 公开站配置了 **120 个一手信源**（覆盖 13 个频道，含 NBA 专项与 12 个顶级深度长文池）。默认工作流每 30 分钟调度一次，首屏渐进加载仅 55 KB gzip（提速 83%）。[浏览 20 组对比与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
 
@@ -143,6 +147,8 @@ SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-see
 python3 -m http.server 8000 -d dist
 # 浏览器打开 http://localhost:8000
 ```
+
+上述 `--no-translate` 仅用于快速预览，新闻保留原文。
 
 中英文版保留同一批新闻。英文版优先显示同一事件中匹配的英文原稿；配置免费 `GEMINI_API_KEY` 后，中文总览、13 频道精要与 Top 45 高信号中文独家报道会自动由 `gemini-3.5-flash-lite` 增量精译，其余长尾或无 Key 时由本地 Argos CTranslate2 模型兜底并保留原文链接与出处。上面的 `--no-translate` 仅用于快速预览。要在本地启用本地兜底翻译，先运行 `python3 -m pip install ctranslate2 sentencepiece`，再去掉这个选项。机器翻译可能误译专名和数字，请核对原文。
 
