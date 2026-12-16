@@ -2,9 +2,26 @@
 
 **简体中文** · [English](./README_EN.md) · [MIT 开源协议](./LICENSE)
 
+**Compare Chinese and English coverage of the same story.** [Read in English](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [Group your headlines locally](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Build your own](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme)
+
 同一条新闻，中外媒体各自关注什么？信号早报把相关报道放在一起，保留每家媒体的原文链接。你也可以用自己的 RSS 信源，在 GitHub 上自动发布一份双语早报。
 
 **[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · [对照各家报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme) · [看行情与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
+
+### 先拿自己的新闻试试
+
+**[粘贴标题，免费分组](https://signal-brief-e8i.pages.dev/lab/play/?utm_source=github_readme)** · [开源介绍](https://signal-brief-e8i.pages.dev/open-source/?utm_source=github_readme) · [AI 论文早报](https://signal-brief-e8i.pages.dev/guides/research/?utm_source=github_readme) · [GitHub Actions 自建教程](https://signal-brief-e8i.pages.dev/guides/actions/?utm_source=github_readme)
+
+把 2–100 条标题贴进浏览器，每行一条。标题留在本机，可以下载分组结果。浏览器用轻量规则，结果可能与 Python 版本不同。
+
+[下载 Python 示例包](https://signal-brief-e8i.pages.dev/lab/dedup/signal-brief-dedup.zip)，在下载目录直接运行。需要 Python 3.10+，只用标准库，无需 API 密钥。
+
+```bash
+python3 signal-brief-dedup.zip --example revenue
+python3 signal-brief-dedup.zip --example merger
+```
+
+[了解分组规则](https://signal-brief-e8i.pages.dev/guides/dedup/?utm_source=github_readme) · **Star 这个仓库**，方便以后找回案例、测试和自建模板。
 
 ### 14 条营收公告该拆开，7 篇并购报道为什么该合在一起？
 
@@ -14,7 +31,7 @@
 
 [回放 14 家公司的营收公告](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)，或试试[两款 AI 产品与一篇实测](https://signal-brief-e8i.pages.dev/lab/dedup/models/?utm_source=github_readme)、[价格突破快讯](https://signal-brief-e8i.pages.dev/lab/dedup/markets/?utm_source=github_readme)和[同一场并购谈判的七种写法](https://signal-brief-e8i.pages.dev/lab/dedup/merger/?utm_source=github_readme)。在浏览器里切换原始归档和回放，也能下载 Python 代码，用自己的标题离线试一次，无需 API 密钥。
 
-图中展示的是分组数。[另一次固定样本审计](./docs/audits/2026-12-dedup.md)对比了 91 对营收标题，误合并从 56 对降到 0 对。[查看回归测试](./tests/test_news_dedup_engine.py)，或给仓库点个 Star，方便下次取用。
+图中展示的是分组数。[另一次固定样本审计](./docs/audits/2026-12-dedup.md)对比了 91 对营收标题，误合并从 56 对降到 0 对。[查看回归测试](./tests/test_news_dedup_engine.py)。
 
 **[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · 公开站配置了 **120 个信源，覆盖 13 个频道**，默认每 30 分钟调度一次。[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
 

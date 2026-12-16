@@ -4,7 +4,22 @@
 
 Read the same story across Chinese and English sources. Signal Brief groups related headlines, links back to each publisher and lets you publish a daily digest from your own RSS feeds.
 
-**[Read today’s briefing](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
+**[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
+
+### Try your own headlines
+
+[Group 2–100 headlines locally](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Explore the project](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme) · [Build an AI research digest](https://signal-brief-e8i.pages.dev/en/guides/research/?utm_source=github_readme) · [Publish with GitHub Actions](https://signal-brief-e8i.pages.dev/en/guides/actions/?utm_source=github_readme)
+
+Paste one headline per line and export the groups. The text stays in your browser. Its lightweight rules can give different results from the Python replay.
+
+[Download the Python examples](https://signal-brief-e8i.pages.dev/lab/dedup/signal-brief-dedup.zip) and run these commands in your downloads folder with Python 3.10 or later. They use the standard library and require no API key.
+
+```bash
+python3 signal-brief-dedup.zip --example revenue
+python3 signal-brief-dedup.zip --example merger
+```
+
+[Read the grouping guide](https://signal-brief-e8i.pages.dev/en/guides/dedup/?utm_source=github_readme). **Star this repository** to keep the examples, tests and deployment template handy.
 
 ### Why split 14 headlines and keep seven together?
 
@@ -14,7 +29,7 @@ Read the same story across Chinese and English sources. Signal Brief groups rela
 
 [Replay the 14 revenue reports](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or try [two AI launches and a review](https://signal-brief-e8i.pages.dev/en/lab/dedup/models/?utm_source=github_readme), [market alerts](https://signal-brief-e8i.pages.dev/en/lab/dedup/markets/?utm_source=github_readme) and [seven merger headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). Switch between the archive and replay, or download the Python code and run it offline with your own titles. No API key required.
 
-The diagram counts groups. A [separate audit](./docs/audits/2026-12-dedup.md) measured incorrect pairings on a fixed sample of 91 pairs and found 56 before the change and 0 after. [See the tests](./tests/test_news_dedup_engine.py) or star the repository to revisit the examples.
+The diagram counts groups. A [separate audit](./docs/audits/2026-12-dedup.md) measured incorrect pairings on a fixed sample of 91 pairs and found 56 before the change and 0 after. [See the tests](./tests/test_news_dedup_engine.py).
 
 **[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · The public site covers **120 sources in 13 sections** on a 30-minute schedule. [Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme) · [English hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
