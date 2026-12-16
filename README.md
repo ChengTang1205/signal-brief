@@ -8,6 +8,16 @@
 
 **[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · [对照各家报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme) · [看行情与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
 
+### 这两条新闻，该合并吗？
+
+[试做四道编辑题](https://signal-brief-e8i.pages.dev/lab/quiz/?utm_source=github_readme) · [Take the quiz in English](https://signal-brief-e8i.pages.dev/en/lab/quiz/?utm_source=github_readme)
+
+同一家公司发布产品和媒体上手实测，应该放在一起吗？先做决定，再查看原始报道和 Python 分组结果。
+
+**[下载三个 n8n 工作流](https://signal-brief-e8i.pages.dev/n8n/?utm_source=github_readme)** · [配置说明和 JSON](integrations/n8n/) · [English setup](https://signal-brief-e8i.pages.dev/en/n8n/?utm_source=github_readme)
+
+想收到每天早上的 AI 新闻、自选股动态或 arXiv 论文摘要？导入后先预览，再配置自己的 Telegram 机器人。三个工作流均默认停用。
+
 ### 先拿自己的新闻试试
 
 **[粘贴标题，免费分组](https://signal-brief-e8i.pages.dev/lab/play/?utm_source=github_readme)** · [开源介绍](https://signal-brief-e8i.pages.dev/open-source/?utm_source=github_readme) · [AI 论文早报](https://signal-brief-e8i.pages.dev/guides/research/?utm_source=github_readme) · [GitHub Actions 自建教程](https://signal-brief-e8i.pages.dev/guides/actions/?utm_source=github_readme)

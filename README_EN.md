@@ -6,6 +6,14 @@ Read the same story across Chinese and English sources. Signal Brief groups rela
 
 **[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
 
+### Same story or two?
+
+[Make four editorial calls](https://signal-brief-e8i.pages.dev/en/lab/quiz/?utm_source=github_readme), then compare them with the Python replay. Would you group a product announcement and a hands-on review together?
+
+[Download three n8n workflows](https://signal-brief-e8i.pages.dev/en/n8n/?utm_source=github_readme) · [Setup and JSON files](integrations/n8n/)
+
+Preview AI headlines, company alerts or arXiv abstracts before you connect your own Telegram bot. All imports start inactive.
+
 ### Try your own headlines
 
 [Group 2–100 headlines locally](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Explore the project](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme) · [Build an AI research digest](https://signal-brief-e8i.pages.dev/en/guides/research/?utm_source=github_readme) · [Publish with GitHub Actions](https://signal-brief-e8i.pages.dev/en/guides/actions/?utm_source=github_readme)

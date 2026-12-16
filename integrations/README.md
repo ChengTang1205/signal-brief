@@ -21,3 +21,7 @@ python3 integrations/obsidian/sync_daily_brief.py --vault ~/Documents/ObsidianVa
 ```
 
 Tip: Run it via macOS `cron` or `launchd` at `08:30` daily so your morning brief is already waiting inside Obsidian when you open your laptop.
+
+## [n8n](n8n/)
+
+[中文下载](https://signal-brief-e8i.pages.dev/n8n/) · [English downloads](https://signal-brief-e8i.pages.dev/en/n8n/) · AI news, company watchlists and arXiv reading lists for Telegram. Delivery is disabled by default.
