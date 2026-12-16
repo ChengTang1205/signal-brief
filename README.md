@@ -1,6 +1,6 @@
 # 信号早报 · Signal Brief
 
-**简体中文** · [English](./README_EN.md) · [MIT 开源协议](./LICENSE)
+**简体中文** · [English](./README_EN.md) · [MIT 开源协议](./LICENSE) · [查看 Product Hunt 首发](https://www.producthunt.com/posts/signal-brief-3)
 
 **Compare Chinese and English coverage of the same story.** [Read in English](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [Group your headlines locally](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Build your own](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme)
 
