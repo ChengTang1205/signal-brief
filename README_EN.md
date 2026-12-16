@@ -6,9 +6,11 @@ Read the same story across Chinese and English sources. Signal Brief groups rela
 
 **[Read today’s briefing](https://signal-brief-e8i.pages.dev/?lang=en&utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
 
-### Try the news deduplication lab
+### Why split 14 headlines and keep seven together?
 
-[<img src="./brief_runner/lab/cards/revenue-en.png" width="620" alt="14 November revenue headlines. One archived group becomes 14 in a Python replay. Open the interactive example." />](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme)
+[Try the interactive tour](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme) · [Inspect the Python engine](./brief_runner/news_dedup_engine.py)
+
+[<img src="./docs/media/dedup-en.gif" width="720" alt="14 revenue reports split into 14 groups. Seven merger headlines stay together. Open the interactive tour." />](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme)
 
 [Replay the 14 revenue reports](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or try [two AI launches and a review](https://signal-brief-e8i.pages.dev/en/lab/dedup/models/?utm_source=github_readme), [market alerts](https://signal-brief-e8i.pages.dev/en/lab/dedup/markets/?utm_source=github_readme) and [seven merger headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). Switch between the archive and replay, or download the Python code and run it offline with your own titles. No API key required.
 

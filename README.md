@@ -6,9 +6,11 @@
 
 **[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · [对照各家报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme) · [看行情与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
 
-### 试试新闻去重实验室
+### 14 条营收公告该拆开，7 篇并购报道为什么该合在一起？
 
-[<img src="./brief_runner/lab/cards/revenue-zh.png" width="620" alt="14 条月营收标题在原始归档中挤进同一组，Python 回放分成 14 组。点击体验。" />](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)
+[动手回放](https://signal-brief-e8i.pages.dev/lab/dedup/?utm_source=github_readme) · [查看 Python 源码](./brief_runner/news_dedup_engine.py) · [英文交互导览](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme)
+
+[<img src="./docs/media/dedup-zh.gif" width="720" alt="14 条营收公告分成 14 组，7 篇并购报道仍在同一组。点击动图体验。" />](https://signal-brief-e8i.pages.dev/lab/dedup/?utm_source=github_readme)
 
 [回放 14 家公司的营收公告](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)，或试试[两款 AI 产品与一篇实测](https://signal-brief-e8i.pages.dev/lab/dedup/models/?utm_source=github_readme)、[价格突破快讯](https://signal-brief-e8i.pages.dev/lab/dedup/markets/?utm_source=github_readme)和[同一场并购谈判的七种写法](https://signal-brief-e8i.pages.dev/lab/dedup/merger/?utm_source=github_readme)。在浏览器里切换原始归档和回放，也能下载 Python 代码，用自己的标题离线试一次，无需 API 密钥。
 
