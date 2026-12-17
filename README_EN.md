@@ -6,19 +6,22 @@ Read the same story across Chinese and English sources. Signal Brief groups rela
 
 **[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
 
-### Same story or two?
-
-[Make four editorial calls](https://signal-brief-e8i.pages.dev/en/lab/quiz/?utm_source=github_readme), then compare them with the Python replay. Would you group a product announcement and a hands-on review together?
-
-[Download three n8n workflows](https://signal-brief-e8i.pages.dev/en/n8n/?utm_source=github_readme) · [Setup and JSON files](integrations/n8n/)
-
-Preview AI headlines, company alerts or arXiv abstracts before you connect your own Telegram bot. All imports start inactive.
+[Get one comparison a day by RSS](https://signal-brief-e8i.pages.dev/en/stories/daily.xml)
 
 ### Try your own headlines
 
 [Group 2–100 headlines locally](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Explore the project](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme) · [Build an AI research digest](https://signal-brief-e8i.pages.dev/en/guides/research/?utm_source=github_readme) · [Publish with GitHub Actions](https://signal-brief-e8i.pages.dev/en/guides/actions/?utm_source=github_readme)
 
 Paste one headline per line and export the groups. The text stays in your browser. Its lightweight rules can give different results from the Python replay.
+
+**[Install the Python package](docs/dedup-python.md)** · Python 3.10+ · No runtime dependencies. Start with a UTF-8 file containing one headline per line.
+
+```sh
+python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.0/signal_brief_dedup-0.1.0-py3-none-any.whl
+signal-brief-dedup headlines.txt
+```
+
+[Check 41 archived headlines](examples/verify_groups.py) · [Report a grouping mistake](https://github.com/ChengTang1205/signal-brief/issues/new?template=dedup.yml)
 
 [Download the Python examples](https://signal-brief-e8i.pages.dev/lab/dedup/signal-brief-dedup.zip) and run these commands in your downloads folder with Python 3.10 or later. They use the standard library and require no API key.
 
@@ -28,6 +31,14 @@ python3 signal-brief-dedup.zip --example merger
 ```
 
 [Read the grouping guide](https://signal-brief-e8i.pages.dev/en/guides/dedup/?utm_source=github_readme). **Star this repository** to keep the examples, tests and deployment template handy.
+
+### Same story or two?
+
+[Make four editorial calls](https://signal-brief-e8i.pages.dev/en/lab/quiz/?utm_source=github_readme), then compare them with the Python replay. Would you group a product announcement and a hands-on review together?
+
+[Download three n8n workflows](https://signal-brief-e8i.pages.dev/en/n8n/?utm_source=github_readme) · [Setup and JSON files](integrations/n8n/)
+
+Preview AI headlines, company alerts or arXiv abstracts before you connect your own Telegram bot. All imports start inactive.
 
 ### Why split 14 headlines and keep seven together?
 

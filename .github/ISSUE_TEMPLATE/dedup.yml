@@ -1,0 +1,40 @@
+name: 分组纠错 / Report a grouping mistake
+description: 两条新闻被误合并或误拆分？用一个最小公开示例帮助复现。 / Share a minimal public example.
+title: "[Dedup] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里是公开讨论区。请改写或虚构敏感信息，只提供可公开的标题。无需粘贴访问日志、密钥、私有订阅地址或整份数据。
+        This issue will be public. Use invented or redacted examples. Keep private feeds, credentials and logs out of the report.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 使用场景 / Where did the grouping happen?
+      options:
+        - Python package or CLI
+        - Browser playground
+        - Daily briefing or story page
+        - Offline ZIP replay
+    validations:
+      required: true
+  - type: textarea
+    id: headlines
+    attributes:
+      label: 可公开的示例标题 / Public example headlines
+      description: 尽量只保留重现问题所需的两三条标题，每行一条。 / Start with two or three examples, one per line.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: 实际与预期分组 / Observed and expected groups
+      placeholder: "Returned [1,2,3]. Expected [1,2] and [3] because the last title is a review."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本或日期 / Version or edition date
+      description: 如果用了自备译文，请注明。 / Mention whether you used match_titles.

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "signal-brief-dedup"
+version = "0.1.0"
+description = "Group English and Chinese news headlines into events offline."
+readme = "docs/dedup-python.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Signal Brief Contributors"}]
+keywords = ["news", "deduplication", "clustering", "headlines"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ChengTang1205/signal-brief"
+Documentation = "https://github.com/ChengTang1205/signal-brief/blob/dedup-v0.1.0/docs/dedup-python.md"
+
+[project.scripts]
+signal-brief-dedup = "signal_brief_dedup.__main__:main"
+
+[tool.hatch.build]
+ignore-vcs = true
+only-include = ["signal_brief_dedup/__init__.py", "signal_brief_dedup/__main__.py"]
+
+# Ship the daily engine under a private name without installing the site generator.
+[tool.hatch.build.targets.wheel.force-include]
+"brief_runner/news_dedup_engine.py" = "signal_brief_dedup/_engine.py"
+
+[tool.hatch.build.targets.sdist.force-include]
+"brief_runner/news_dedup_engine.py" = "brief_runner/news_dedup_engine.py"
