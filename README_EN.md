@@ -1,6 +1,6 @@
 # Signal Brief · 信号早报
 
-[简体中文](./README.md) · **English** · [MIT](./LICENSE) · [View our launch on Product Hunt](https://www.producthunt.com/posts/signal-brief-3)
+[简体中文](./README.md) · **English** · [MIT](./LICENSE)
 
 Read the same story across Chinese and English sources. Signal Brief groups related headlines, links back to each publisher and lets you publish a daily digest from your own RSS feeds.
 
