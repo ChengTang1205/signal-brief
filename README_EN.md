@@ -2,17 +2,41 @@
 
 [简体中文](./README.md) · **English** · [MIT](./LICENSE)
 
-Read the same story across Chinese and English sources. Signal Brief groups related headlines, links back to each publisher and lets you publish a daily digest from your own RSS feeds.
+**Seven reports on one merger. Fourteen companies reporting revenue. Which headlines belong together?**
+
+Signal Brief groups Chinese and English RSS headlines by story, so you can compare what different publishers emphasize and open each original report. Use the public reader or publish your own digest with GitHub Actions.
+
+**[Compare today’s coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Run the Python example](#run-the-example)**
+
+[<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme)
+
+In the archive, similar wording put 14 companies in one group. The Python replay separates them and keeps seven reports about one merger together. [Inspect the source headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or [replay the merger](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). These examples illustrate the rules on fixed samples.
+
+## Run the example
+
+With Git and Python 3.10+ you can check all four samples without an API key or a package install.
+
+```sh
+git clone --depth 1 https://github.com/ChengTang1205/signal-brief.git
+cd signal-brief
+python3 -m examples.verify_groups
+```
+
+Look for `Revenue` with 14 titles in 14 groups and `Merger` with 7 titles in 1 group. The last line flags an ambiguous headline for review.
+
+[Python API and CLI](docs/dedup-python.md) · [Grouping code](./brief_runner/news_dedup_engine.py) · [Regression tests](./tests/test_news_dedup_engine.py) · [Report a grouping mistake](https://github.com/ChengTang1205/signal-brief/issues/new?template=dedup.yml)
+
+**Star this repository** to find the examples and the publishing template again.
+
+## Read or publish a briefing
 
 **[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme)** · [Compare coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Build your own feed](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) · [Explore market tools](https://signal-brief-e8i.pages.dev/tools/?lang=en&utm_source=github_readme)
 
-[Get one comparison a day by RSS](https://signal-brief-e8i.pages.dev/en/stories/daily.xml)
+[Get one comparison a day by RSS](https://signal-brief-e8i.pages.dev/en/stories/daily.xml) · [Explore the project](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme) · [Build an AI research digest](https://signal-brief-e8i.pages.dev/en/guides/research/?utm_source=github_readme) · [Publish with GitHub Actions](https://signal-brief-e8i.pages.dev/en/guides/actions/?utm_source=github_readme)
 
-### Try your own headlines
+### Group your own headlines
 
-[Group 2–100 headlines locally](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Explore the project](https://signal-brief-e8i.pages.dev/en/open-source/?utm_source=github_readme) · [Build an AI research digest](https://signal-brief-e8i.pages.dev/en/guides/research/?utm_source=github_readme) · [Publish with GitHub Actions](https://signal-brief-e8i.pages.dev/en/guides/actions/?utm_source=github_readme)
-
-Paste one headline per line and export the groups. The text stays in your browser. Its lightweight rules can give different results from the Python replay.
+[Try 2–100 headlines in your browser](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme). Paste one per line and export the groups. Your text stays on your device. The browser uses simpler rules than the Python package, so the results may differ.
 
 **[Install the Python package](docs/dedup-python.md)** · Python 3.10+ · No runtime dependencies. Start with a UTF-8 file containing one headline per line.
 
@@ -21,7 +45,8 @@ python -m pip install https://github.com/ChengTang1205/signal-brief/releases/dow
 signal-brief-dedup headlines.txt
 ```
 
-[Check 41 archived headlines](examples/verify_groups.py) · [Report a grouping mistake](https://github.com/ChengTang1205/signal-brief/issues/new?template=dedup.yml)
+<details>
+<summary>Run the example ZIP or explore more cases</summary>
 
 [Download the Python examples](https://signal-brief-e8i.pages.dev/lab/dedup/signal-brief-dedup.zip) and run these commands in your downloads folder with Python 3.10 or later. They use the standard library and require no API key.
 
@@ -30,25 +55,21 @@ python3 signal-brief-dedup.zip --example revenue
 python3 signal-brief-dedup.zip --example merger
 ```
 
-[Read the grouping guide](https://signal-brief-e8i.pages.dev/en/guides/dedup/?utm_source=github_readme). **Star this repository** to keep the examples, tests and deployment template handy.
+[How grouping works](https://signal-brief-e8i.pages.dev/en/guides/dedup/?utm_source=github_readme) · [Product launches and a review](https://signal-brief-e8i.pages.dev/en/lab/dedup/models/?utm_source=github_readme) · [Market alerts](https://signal-brief-e8i.pages.dev/en/lab/dedup/markets/?utm_source=github_readme) · [Interactive tour](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme)
+
+A [separate audit](./docs/audits/2026-12-dedup.md) measured incorrect pairings on a fixed sample of 91 pairs and found 56 before the change and 0 after. [See the tests](./tests/test_news_dedup_engine.py).
+
+</details>
 
 ### Same story or two?
 
 [Make four editorial calls](https://signal-brief-e8i.pages.dev/en/lab/quiz/?utm_source=github_readme), then compare them with the Python replay. Would you group a product announcement and a hands-on review together?
 
+### Automate a digest with n8n
+
 [Download three n8n workflows](https://signal-brief-e8i.pages.dev/en/n8n/?utm_source=github_readme) · [Setup and JSON files](integrations/n8n/)
 
 Preview AI headlines, company alerts or arXiv abstracts before you connect your own Telegram bot. All imports start inactive.
-
-### Why split 14 headlines and keep seven together?
-
-[Try the interactive tour](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme) · [Inspect the Python engine](./brief_runner/news_dedup_engine.py)
-
-[<img src="./docs/media/dedup-en.gif" width="720" alt="14 revenue reports split into 14 groups. Seven merger headlines stay together. Open the interactive tour." />](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme)
-
-[Replay the 14 revenue reports](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or try [two AI launches and a review](https://signal-brief-e8i.pages.dev/en/lab/dedup/models/?utm_source=github_readme), [market alerts](https://signal-brief-e8i.pages.dev/en/lab/dedup/markets/?utm_source=github_readme) and [seven merger headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). Switch between the archive and replay, or download the Python code and run it offline with your own titles. No API key required.
-
-The diagram counts groups. A [separate audit](./docs/audits/2026-12-dedup.md) measured incorrect pairings on a fixed sample of 91 pairs and found 56 before the change and 0 after. [See the tests](./tests/test_news_dedup_engine.py).
 
 **[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · The public site covers **120 sources in 13 sections** on a 30-minute schedule. [Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme) · [English hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
