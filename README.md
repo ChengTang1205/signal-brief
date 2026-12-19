@@ -12,6 +12,10 @@
 
 原始归档曾把 14 家公司的公告误合并。用 Python 重新分组后，[14 份公告各自独立](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)，[7 篇并购报道仍在一起](https://signal-brief-e8i.pages.dev/lab/dedup/merger/?utm_source=github_readme)。这两组固定样本展示了规则如何处理相似标题。
 
+[查看 8 组财报分组测试](docs/audits/financial-headlines.md) · [定制我的早报](https://signal-brief-e8i.pages.dev/?cat=following&utm_source=github_readme)
+
+打开一条新闻后，首页会提示同一事件新增的报道。可在精读面板停止追踪。关注频道、关键词和自选行情后，首页优先列出至多五条相关新闻。阅读进度和偏好保存在本机。邮件目前仅开放候补登记，可通过日历、RSS 或播客追更。
+
 ## 用 Python 复现
 
 准备好 Git 和 Python 3.10+，运行下面三行就能验证四组样本。无需安装依赖或申请 API 密钥。
@@ -41,7 +45,7 @@ python3 -m examples.verify_groups
 **[安装独立 Python 包](docs/dedup-python.md)** · Python 3.10+，运行时只用标准库。准备一个 UTF-8 文件，每行一条标题。
 
 ```sh
-python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.0/signal_brief_dedup-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.1/signal_brief_dedup-0.1.1-py3-none-any.whl
 signal-brief-dedup headlines.txt
 ```
 

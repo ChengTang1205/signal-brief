@@ -12,6 +12,10 @@ Signal Brief groups Chinese and English RSS headlines by story, so you can compa
 
 In the archive, similar wording put 14 companies in one group. The Python replay separates them and keeps seven reports about one merger together. [Inspect the source headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or [replay the merger](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). These examples illustrate the rules on fixed samples.
 
+[Check eight earnings headline pairs](docs/audits/financial-headlines.md) · [Personalize your brief](https://signal-brief-e8i.pages.dev/en/live/?cat=following&utm_source=github_readme)
+
+Open a story to follow new coverage on this device. You can mute individual stories. Favorite channels, keywords and watchlist symbols shape up to five personal picks. Use RSS, calendar reminders or the Mandarin podcast while email delivery is waitlisted.
+
 ## Run the example
 
 With Git and Python 3.10+ you can check all four samples without an API key or a package install.
@@ -41,7 +45,7 @@ Look for `Revenue` with 14 titles in 14 groups and `Merger` with 7 titles in 1 g
 **[Install the Python package](docs/dedup-python.md)** · Python 3.10+ · No runtime dependencies. Start with a UTF-8 file containing one headline per line.
 
 ```sh
-python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.0/signal_brief_dedup-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.1/signal_brief_dedup-0.1.1-py3-none-any.whl
 signal-brief-dedup headlines.txt
 ```
 
