@@ -1,16 +1,16 @@
 # Signal Brief Dedup
 
-Group English and Chinese headlines into news events on your own machine. The Python package uses [Signal Brief’s daily clustering engine](https://github.com/ChengTang1205/signal-brief/blob/dedup-v0.1.1/brief_runner/news_dedup_engine.py). It runs offline with the Python standard library. No API key, model download or account is needed.
+Group English and Chinese headlines into news events on your own machine. The Python package uses [Signal Brief’s daily clustering engine](https://github.com/ChengTang1205/signal-brief/blob/v1.5.0/brief_runner/news_dedup_engine.py). It runs offline with the Python standard library. No API key, model download or account is needed.
 
 ## Install
 
-Use Python 3.10 or newer. Install the prebuilt wheel from [GitHub Releases](https://github.com/ChengTang1205/signal-brief/releases/tag/dedup-v0.1.1).
+Use Python 3.10 or newer. Install the prebuilt wheel from [GitHub Releases](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.5.0).
 
 ```sh
-python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.1/signal_brief_dedup-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/v1.5.0/signal_brief_dedup-0.1.2-py3-none-any.whl
 ```
 
-For an offline install, copy the wheel to the target machine and run `python -m pip install --no-index ./signal_brief_dedup-0.1.1-py3-none-any.whl`. From a source checkout, use `python -m pip install .` in the repository root. Building from source needs Hatchling.
+For an offline install, copy the wheel to the target machine and run `python -m pip install --no-index ./signal_brief_dedup-0.1.2-py3-none-any.whl`. From a source checkout, use `python -m pip install .` in the repository root. Building from source needs Hatchling.
 
 ## Check the command line
 
@@ -95,11 +95,11 @@ This lower-level API returns `EventCluster` objects ranked by `signal_score`. Gr
 - Similar wording can merge different events. Rules cover selected product versions, issuers and assets. Check the results against your own headlines before discarding any articles.
 - Group a bounded time window at a time. The engine compares items within a batch, holds the batch in memory and does not filter by publication time. Adding more stories can change the groups.
 
-See the [archived examples and audit](https://github.com/ChengTang1205/signal-brief/blob/dedup-v0.1.1/docs/audits/2026-12-dedup.md) for cases involving revenue reports, market alerts and product announcements.
+See the [archived examples and audit](https://github.com/ChengTang1205/signal-brief/blob/v1.5.0/docs/audits/2026-12-dedup.md) for cases involving revenue reports, market alerts and product announcements.
 
 ## Reproduce the four cases and investigate a miss
 
-From a checkout of [dedup-v0.1.1](https://github.com/ChengTang1205/signal-brief/tree/dedup-v0.1.1) with the wheel installed, run `python examples/verify_groups.py`. From a fresh checkout without installing anything, run `python -m examples.verify_groups` in the repository root. Both read the same [archived titles](https://github.com/ChengTang1205/signal-brief/blob/dedup-v0.1.1/tests/fixtures/dedup_top10_2026_12.json).
+From a checkout of [v1.5.0](https://github.com/ChengTang1205/signal-brief/tree/v1.5.0) with the wheel installed, run `python examples/verify_groups.py`. From a fresh checkout without installing anything, run `python -m examples.verify_groups` in the repository root. Both read the same [archived titles](https://github.com/ChengTang1205/signal-brief/blob/v1.5.0/tests/fixtures/dedup_top10_2026_12.json).
 
 | Batch | Headlines | Expected group sizes | What could go wrong? |
 | --- | ---: | --- | --- |
@@ -108,7 +108,7 @@ From a checkout of [dedup-v0.1.1](https://github.com/ChengTang1205/signal-brief/
 | Markets | 9 | 2 pairs and 5 singletons | Number formatting obscures a repeated price crossing. |
 | Products | 11 | 5, 5, 1 | A hands-on review gets pulled into the announcement. |
 
-The [script](https://github.com/ChengTang1205/signal-brief/blob/dedup-v0.1.1/examples/verify_groups.py) checks the membership of each pair within its batch. A pair assigned together against the expected labels counts as a false merge. A pair expected together but split counts as a miss. The cases were chosen to test specific rules. No general accuracy estimate follows from passing them.
+The [script](https://github.com/ChengTang1205/signal-brief/blob/v1.5.0/examples/verify_groups.py) checks the membership of each pair within its batch. A pair assigned together against the expected labels counts as a false merge. A pair expected together but split counts as a miss. The cases were chosen to test specific rules. No general accuracy estimate follows from passing them.
 
 A fifth batch illustrates a limitation. In the December 10 sample, rows 1, 2 and 4 mention Minis. Row 3 describes a Gemini work agent and omits the name. It stands alone in this replay. Look up the original story before deciding if the match was missed. A different batch can change the outcome because the engine weights terms by how often they occur across the batch.
 

@@ -4,11 +4,13 @@
 
 **7 篇并购报道是同一件事，14 份营收公告却来自不同公司。去重时怎么分？**
 
-信号早报按事件整理中英文 RSS，让你对照不同媒体的标题，点开原文核实细节。你也可以换上自己的信源，用 GitHub Actions 自动发布早报。
+信号早报把同一事件的中英文报道放在一起。对照各家标题里的细节，查看明确标注的引用，再打开原文核实。你也可以换上自己的信源，用 GitHub Actions 自动发布早报。
 
-**[读今天的中英文对照报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?utm_source=github_readme) · [用 Python 复现](#用-python-复现)**
+**[读今天的中英文对照报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme) · [用 Python 复现](#用-python-复现)**
 
-[<img src="./docs/media/dedup-zh.gif" width="720" alt="两组归档样本回放。14 家公司的营收公告分为 14 组，同一笔并购的 7 篇报道归为 1 组。" />](https://signal-brief-e8i.pages.dev/lab/dedup/?utm_source=github_readme)
+**[试试这 14 份营收公告](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme_demo_zh)** · 点「开始分组」，再换成自己的标题。无需登录，输入只留在浏览器里。
+
+[<img src="./docs/media/dedup-zh.gif" width="720" alt="两组归档样本回放。14 家公司的营收公告分为 14 组，同一笔并购的 7 篇报道归为 1 组。" />](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme_demo_zh)
 
 原始归档曾把 14 家公司的公告误合并。用 Python 重新分组后，[14 份公告各自独立](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)，[7 篇并购报道仍在一起](https://signal-brief-e8i.pages.dev/lab/dedup/merger/?utm_source=github_readme)。这两组固定样本展示了规则如何处理相似标题。
 
@@ -45,7 +47,7 @@ python3 -m examples.verify_groups
 **[安装独立 Python 包](docs/dedup-python.md)** · Python 3.10+，运行时只用标准库。准备一个 UTF-8 文件，每行一条标题。
 
 ```sh
-python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.1/signal_brief_dedup-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/v1.5.0/signal_brief_dedup-0.1.2-py3-none-any.whl
 signal-brief-dedup headlines.txt
 ```
 
@@ -77,7 +79,7 @@ python3 signal-brief-dedup.zip --example merger
 
 想收到每天早上的 AI 新闻、自选股动态或 arXiv 论文摘要？导入后先预览，再配置自己的 Telegram 机器人。三个工作流均默认停用。
 
-**[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · 公开站配置了 **120 个信源，覆盖 13 个频道**，默认每 30 分钟调度一次。[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
+**[v1.5.0](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.5.0)** · 公开站配置了 **120 个信源，覆盖 13 个频道**，默认每 30 分钟调度一次。[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
 
 ### 发布第一份早报
 

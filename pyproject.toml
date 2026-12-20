@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "signal-brief-dedup"
-version = "0.1.1"
+version = "0.1.2"
 description = "Group English and Chinese news headlines into events offline."
 readme = "docs/dedup-python.md"
 requires-python = ">=3.10"
@@ -16,7 +16,7 @@ dependencies = []
 
 [project.urls]
 Repository = "https://github.com/ChengTang1205/signal-brief"
-Documentation = "https://github.com/ChengTang1205/signal-brief/blob/dedup-v0.1.1/docs/dedup-python.md"
+Documentation = "https://github.com/ChengTang1205/signal-brief/blob/v1.5.0/docs/dedup-python.md"
 
 [project.scripts]
 signal-brief-dedup = "signal_brief_dedup.__main__:main"

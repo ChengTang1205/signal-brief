@@ -4,11 +4,13 @@
 
 **Seven reports on one merger. Fourteen companies reporting revenue. Which headlines belong together?**
 
-Signal Brief groups Chinese and English RSS headlines by story, so you can compare what different publishers emphasize and open each original report. Use the public reader or publish your own digest with GitHub Actions.
+Signal Brief groups Chinese and English RSS headlines by story. Compare the details each outlet leads with, check explicit citations and open the original reports. Use the public reader or publish your own digest with GitHub Actions.
 
-**[Compare today’s coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?utm_source=github_readme) · [Run the Python example](#run-the-example)**
+**[Compare today’s coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) · [Run the Python example](#run-the-example)**
 
-[<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/tour/?utm_source=github_readme)
+**[Try the seven merger headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme_demo_en)** · Select **Group headlines**, then swap in your own. No sign-up. Your text stays in the browser.
+
+[<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme_demo_en)
 
 In the archive, similar wording put 14 companies in one group. The Python replay separates them and keeps seven reports about one merger together. [Inspect the source headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or [replay the merger](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). These examples illustrate the rules on fixed samples.
 
@@ -45,7 +47,7 @@ Look for `Revenue` with 14 titles in 14 groups and `Merger` with 7 titles in 1 g
 **[Install the Python package](docs/dedup-python.md)** · Python 3.10+ · No runtime dependencies. Start with a UTF-8 file containing one headline per line.
 
 ```sh
-python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/dedup-v0.1.1/signal_brief_dedup-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/ChengTang1205/signal-brief/releases/download/v1.5.0/signal_brief_dedup-0.1.2-py3-none-any.whl
 signal-brief-dedup headlines.txt
 ```
 
@@ -75,7 +77,7 @@ A [separate audit](./docs/audits/2026-12-dedup.md) measured incorrect pairings o
 
 Preview AI headlines, company alerts or arXiv abstracts before you connect your own Telegram bot. All imports start inactive.
 
-**[v1.4.1](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.4.1)** · The public site covers **120 sources in 13 sections** on a 30-minute schedule. [Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme) · [English hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
+**[v1.5.0](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.5.0)** · The public site covers **120 sources in 13 sections** on a 30-minute schedule. [Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme) · [English hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
 ### Publish your first edition
 
