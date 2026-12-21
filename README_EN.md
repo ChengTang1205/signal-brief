@@ -2,19 +2,19 @@
 
 [简体中文](./README.md) · **English** · [MIT](./LICENSE)
 
-**Seven reports on one merger. Fourteen companies reporting revenue. Which headlines belong together?**
+**Six headlines in Chinese and English. One company. Which reports cover the same launch?**
 
 Signal Brief groups Chinese and English RSS headlines by story. Compare the details each outlet leads with, check explicit citations and open the original reports. Use the public reader or publish your own digest with GitHub Actions.
 
-**[Compare today’s coverage](https://signal-brief-e8i.pages.dev/en/stories/?utm_source=github_readme) · [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) · [Run the Python example](#run-the-example)**
+**[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [Try deduplication · 6 headlines, 2 groups](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=quick&utm_source=github_readme_demo_en) · [Build a feed and download its configuration](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
 
-**[Try the seven merger headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme_demo_en)** · Select **Group headlines**, then swap in your own. No sign-up. Your text stays in the browser.
+The preview groups reports about Nano Banana 3 (lines 1, 3 and 5) and Gemini Minis (lines 2, 4 and 6). [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) locally in the browser or [run the archived examples in Python](#run-the-example).
 
-[<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme_demo_en)
+[<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme)
 
 In the archive, similar wording put 14 companies in one group. The Python replay separates them and keeps seven reports about one merger together. [Inspect the source headlines](https://signal-brief-e8i.pages.dev/en/lab/dedup/revenue/?utm_source=github_readme) or [replay the merger](https://signal-brief-e8i.pages.dev/en/lab/dedup/merger/?utm_source=github_readme). These examples illustrate the rules on fixed samples.
 
-[Check eight earnings headline pairs](docs/audits/financial-headlines.md) · [Personalize your brief](https://signal-brief-e8i.pages.dev/en/live/?cat=following&utm_source=github_readme)
+[Check eight earnings headline pairs](docs/audits/financial-headlines.md) · [Follow channels and keywords](https://signal-brief-e8i.pages.dev/en/live/?cat=following&utm_source=github_readme)
 
 Open a story to follow new coverage on this device. You can mute individual stories. Favorite channels, keywords and watchlist symbols shape up to five personal picks. Use RSS, calendar reminders or the Mandarin podcast while email delivery is waitlisted.
 

@@ -2,19 +2,19 @@
 
 **简体中文** · [English README](./README_EN.md) · [Compare Chinese and English news live](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [MIT](./LICENSE)
 
-**7 篇并购报道是同一件事，14 份营收公告却来自不同公司。去重时怎么分？**
+**同一家公司，6 条中英文标题。哪些讲的是同一件事？**
 
-信号早报把同一事件的中英文报道放在一起。对照各家标题里的细节，查看明确标注的引用，再打开原文核实。你也可以换上自己的信源，用 GitHub Actions 自动发布早报。
+信号早报把同一事件的中英文 RSS 报道放在一起。对照各家标题里的细节，查看明确标注的引用，再打开原文核实。你也可以换上自己的信源，用 GitHub Actions 自动发布早报。
 
-**[读今天的中英文对照报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme) · [用 Python 复现](#用-python-复现)**
+**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme) · [体验去重 · 6 条标题分 2 组](https://signal-brief-e8i.pages.dev/lab/play/?sample=quick&utm_source=github_readme_demo_zh) · [自建早报 · 下载信源配置](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)**
 
-**[试试这 14 份营收公告](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme_demo_zh)** · 点「开始分组」，再换成自己的标题。无需登录，输入只留在浏览器里。
+打开示例即可对照两款产品的报道。第 1、3、5 条讲 Nano Banana 3，第 2、4、6 条讲 Gemini Minis。[粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme)时，分组在浏览器内完成。也可以[用 Python 复现归档样例](#用-python-复现)。
 
-[<img src="./docs/media/dedup-zh.gif" width="720" alt="两组归档样本回放。14 家公司的营收公告分为 14 组，同一笔并购的 7 篇报道归为 1 组。" />](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme_demo_zh)
+[<img src="./docs/media/dedup-zh.gif" width="720" alt="两组归档样本回放。14 家公司的营收公告分为 14 组，同一笔并购的 7 篇报道归为 1 组。" />](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme)
 
 原始归档曾把 14 家公司的公告误合并。用 Python 重新分组后，[14 份公告各自独立](https://signal-brief-e8i.pages.dev/lab/dedup/revenue/?utm_source=github_readme)，[7 篇并购报道仍在一起](https://signal-brief-e8i.pages.dev/lab/dedup/merger/?utm_source=github_readme)。这两组固定样本展示了规则如何处理相似标题。
 
-[查看 8 组财报分组测试](docs/audits/financial-headlines.md) · [定制我的早报](https://signal-brief-e8i.pages.dev/?cat=following&utm_source=github_readme)
+[查看 8 组财报分组测试](docs/audits/financial-headlines.md) · [关注频道和关键词](https://signal-brief-e8i.pages.dev/?cat=following&utm_source=github_readme)
 
 打开一条新闻后，首页会提示同一事件新增的报道。可在精读面板停止追踪。关注频道、关键词和自选行情后，首页优先列出至多五条相关新闻。阅读进度和偏好保存在本机。邮件目前仅开放候补登记，可通过日历、RSS 或播客追更。
 
@@ -36,7 +36,7 @@ python3 -m examples.verify_groups
 
 ## 阅读或定制早报
 
-**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · [对照各家报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [定制我的早报](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme) · [看行情与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
+**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)** · [对照各家报道](https://signal-brief-e8i.pages.dev/stories/?utm_source=github_readme) · [自建早报 · 下载信源配置](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme) · [看行情与金融工具](https://signal-brief-e8i.pages.dev/tools/?utm_source=github_readme)
 
 [订阅每日一条对读 RSS](https://signal-brief-e8i.pages.dev/stories/daily.xml) · [开源介绍](https://signal-brief-e8i.pages.dev/open-source/?utm_source=github_readme) · [AI 论文早报](https://signal-brief-e8i.pages.dev/guides/research/?utm_source=github_readme) · [GitHub Actions 自建教程](https://signal-brief-e8i.pages.dev/guides/actions/?utm_source=github_readme)
 

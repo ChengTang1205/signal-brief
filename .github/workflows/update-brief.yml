@@ -104,6 +104,11 @@ jobs:
       - name: Install runtime dependencies
         run: python3 -m pip install --quiet ctranslate2 sentencepiece opencc-python-reimplemented edge-tts
 
+      - name: Require real OpenCC conversion before publishing
+        run: |
+          python3 -c 'from opencc import OpenCC; OpenCC("tw2sp")'
+          python3 -m unittest discover -s tests -p 'test_chinese_normalization.py' -v
+
       - name: Build bilingual brief, dual-host podcast MP3 & SEO static pages
         env:
           SIGNAL_COMPARE_SNAPSHOTS: "1"

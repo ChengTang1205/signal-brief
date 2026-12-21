@@ -1,0 +1,35 @@
+name: Check Signal Brief changes
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'brief_runner/**'
+      - 'tests/**'
+      - 'workers/subscribe/**'
+      - 'signal_brief_dedup/**'
+      - '.github/workflows/check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test dependency-free fallback and browser tools
+        run: |
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.mjs
+      - name: Test with the production Chinese converter
+        run: |
+          python3 -m pip install --quiet opencc-python-reimplemented
+          python3 -c 'from opencc import OpenCC; OpenCC("tw2sp")'
+          python3 -m unittest discover -s tests -p 'test_chinese_normalization.py' -v
