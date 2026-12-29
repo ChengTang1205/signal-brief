@@ -10,6 +10,8 @@
 
 ## 发布第一份早报
 
+先[预览 AI 与开发早报](https://signal-brief-e8i.pages.dev/builder/?preset=ai&utm_source=github_readme)。切换信源或输入关注词，点击「预览我的早报首页」。满意后下载配置，按下面三步发布。
+
 **用 GitHub 免费账号发布网页和 RSS。** GitHub Actions 自动安装翻译依赖，无需配置 Cloudflare、邮件服务或模型密钥。
 
 仓库和网站都会公开。只想在自己电脑上看，可以[直接在本地预览](#1-本地体验)。
@@ -22,6 +24,8 @@
 
 ## 看去重效果
 
+[用本期新闻实测](https://signal-brief-e8i.pages.dev/lab/play/?sample=edition&utm_source=github_readme_demo_zh)会从两组新闻各取两家媒体的原始标题，交错排列，展示浏览器和 Python 分组行号。点击「保存当期四条标题」和「下载配套引擎」，在同一目录运行 `python3 signal-brief-dedup.zip --file headlines.txt` 即可离线复算。样本随早报更新，报道不足时仍可用下面的归档案例。
+
 打开示例即可对照两款产品的报道。第 1、3、5 条讲 Nano Banana 3，第 2、4、6 条讲 Gemini Minis。[粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme)时，分组在浏览器内完成。也可以[用 Python 复现归档样例](#用-python-复现)。
 
 [<img src="./docs/media/dedup-zh.gif" width="720" alt="两组归档样本回放。14 家公司的营收公告分为 14 组，同一笔并购的 7 篇报道归为 1 组。" />](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme)
@@ -30,7 +34,7 @@
 
 [查看 8 组财报分组测试](docs/audits/financial-headlines.md) · [关注频道和关键词](https://signal-brief-e8i.pages.dev/?cat=following&utm_source=github_readme)
 
-打开一条新闻后，首页会提示同一事件新增的报道。可在精读面板停止追踪。关注频道、关键词和自选行情后，首页优先列出至多五条相关新闻。阅读进度和偏好保存在本机。邮件目前仅开放候补登记，可通过日历、RSS 或播客追更。
+在精读面板点「追踪此事件」，首页会优先提示该事件新增的报道。从对读页进入后，需在面板确认追踪，也可随时停止。关注频道、关键词和自选行情后，首页优先列出至多五条相关新闻。阅读进度和偏好保存在本机。邮件目前仅开放候补登记，可通过日历、RSS 或播客追更。
 
 ## 用 Python 复现
 

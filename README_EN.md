@@ -10,6 +10,8 @@ Signal Brief groups Chinese and English RSS headlines by story. Compare the deta
 
 ## Publish your first edition
 
+[Preview an AI and development brief](https://signal-brief-e8i.pages.dev/builder/?lang=en&preset=ai&utm_source=github_readme). Change sources or keywords, then select **Preview my front page**. Download the configuration when you like the selection.
+
 **Publish a website and RSS feed with a free GitHub account.** GitHub Actions installs the translation tools. You can skip Cloudflare, email delivery and model API keys.
 
 Both the repository and the site will be public. To keep the site on your computer, [use the local preview](#quick-start-local).
@@ -22,6 +24,8 @@ For RSS, append `rss.xml` to the site URL. For a project site, keep the reposito
 
 ## See how grouping works
 
+[Try the latest edition](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=edition&utm_source=github_readme_demo_en). Compare browser and Python groupings for four original headlines, two publishers per story. Save the headlines and the engine in one folder, then run `python3 signal-brief-dedup.zip --file headlines.txt` offline. The sample changes with each edition. If there are too few sources, use the archived examples below.
+
 The preview groups reports about Nano Banana 3 (lines 1, 3 and 5) and Gemini Minis (lines 2, 4 and 6). [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) locally in the browser or [run the archived examples in Python](#run-the-example).
 
 [<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme)
@@ -30,7 +34,7 @@ In the archive, similar wording put 14 companies in one group. The Python replay
 
 [Check eight earnings headline pairs](docs/audits/financial-headlines.md) · [Follow channels and keywords](https://signal-brief-e8i.pages.dev/en/live/?cat=following&utm_source=github_readme)
 
-Open a story to follow new coverage on this device. You can mute individual stories. Favorite channels, keywords and watchlist symbols shape up to five personal picks. Use RSS, calendar reminders or the Mandarin podcast while email delivery is waitlisted.
+Choose **Follow story** in the reader to prioritize updates on this device. When arriving from a comparison page, confirm the follow in the reader. You can mute individual stories. Favorite channels, keywords and watchlist symbols shape up to five personal picks. Use RSS, calendar reminders or the Mandarin podcast while email delivery is waitlisted.
 
 ## Run the example
 
