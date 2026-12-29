@@ -6,7 +6,21 @@
 
 Signal Brief groups Chinese and English RSS headlines by story. Compare the details each outlet leads with, check explicit citations and open the original reports. Use the public reader or publish your own digest with GitHub Actions.
 
-**[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [Try deduplication · 6 headlines, 2 groups](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=quick&utm_source=github_readme_demo_en) · [Build a feed and download its configuration](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme)**
+**[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [Try deduplication · 6 headlines, 2 groups](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=quick&utm_source=github_readme_demo_en) · [Publish in three steps](#publish-your-first-edition)**
+
+## Publish your first edition
+
+**Publish a website and RSS feed with a free GitHub account.** GitHub Actions installs the translation tools. You can skip Cloudflare, email delivery and model API keys.
+
+Both the repository and the site will be public. To keep the site on your computer, [use the local preview](#quick-start-local).
+
+1. [Create a repository from the template](https://github.com/ChengTang1205/signal-brief/generate). Choose **Public**, name it something like `my-brief` and keep the default feeds.
+2. In your new repository, open **Settings → Pages**. Under **Build and deployment → Source**, choose **GitHub Actions**. The workflow is already included.
+3. Open **Actions → Build & Deploy Signal Brief → Run workflow**. Run it on the default branch, then open the URL in the successful `deploy` job.
+
+For RSS, append `rss.xml` to the site URL. For a project site, keep the repository name in the path, as in `https://YOUR-ACCOUNT.github.io/my-brief/rss.xml`. [Change feeds or troubleshoot deployment](#customize-your-site).
+
+## See how grouping works
 
 The preview groups reports about Nano Banana 3 (lines 1, 3 and 5) and Gemini Minis (lines 2, 4 and 6). [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) locally in the browser or [run the archived examples in Python](#run-the-example).
 
@@ -79,13 +93,11 @@ Preview AI headlines, company alerts or arXiv abstracts before you connect your 
 
 **[v1.5.0](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.5.0)** · The public site covers **120 sources in 13 sections** on a 30-minute schedule. [Compare NVIDIA, TSMC and Broadcom](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&lang=en&utm_source=github_readme) · [Preview an AI reading list](https://signal-brief-e8i.pages.dev/builder/?preset=ai&lang=en&utm_source=github_readme) · [English hub](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [Apple Podcasts](https://podcasts.apple.com/hk/podcast/id6845326834)
 
-### Publish your first edition
+### Customize your site
 
-1. [Create your repository](https://github.com/ChengTang1205/signal-brief/generate) and select **GitHub Actions** under **Settings → Pages → Source**.
-2. Keep the default sources or [customize a preset](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme) and replace `brief_runner/feeds.json` with your download.
-3. Choose **Actions → Build & Deploy Signal Brief → Run workflow**. Check the preview log and the Pages URL. Manual runs build the site and preview messages. Scheduled runs deliver to the channels you configure.
-
-The static site, RSS, and on-device translation need no paid API key. For editorial-grade bilingual summaries, impact splits, and multi-source angles, **Signal Brief now supports the free Google AI Studio tier (`GEMINI_API_KEY`, defaulting to `gemini-3.5-flash-lite` with 7-day incremental caching and tiered quotas for $0/month operation)**, with DeepSeek as an optional alternative. [Local setup and integrations](#quick-start-local)
+- **Change the sources.** [Download a feed configuration](https://signal-brief-e8i.pages.dev/builder/?lang=en&utm_source=github_readme), replace `brief_runner/feeds.json` in your repository and commit it to the default branch. Keep private feed URLs and credentials out of public files.
+- **Check a skipped deployment.** If `build` succeeds but `deploy` is skipped, check the Pages source in [step 2](#publish-your-first-edition) and start a new run. [Full setup and troubleshooting guide](https://signal-brief-e8i.pages.dev/en/guides/actions/?utm_source=github_readme)
+- **Add delivery or AI summaries.** A manual run publishes the site and previews messages in the logs. The workflow is scheduled every 30 minutes. Scheduled runs send messages only after you configure a channel. [Optional services and delivery](#hosting-and-delivery)
 
 Each story has a bilingual permalink and links to its sources. The 20 comparison pages use daily closes from shared trading dates and show the data date. Missing prices stay unavailable. Set `SIGNAL_COMPARE_SNAPSHOTS=1` to include price snapshots in local builds. Preset links omit custom feeds and keywords.
 
@@ -164,25 +176,40 @@ Available read-only tools:
 
 ## Quick Start (Local)
 
+To read on your computer, you can skip creating a GitHub repository and publishing a site. Use Git, Python 3.12 and `curl` in a macOS or Linux terminal. Fetching feeds requires an internet connection.
+
 ```bash
 git clone https://github.com/ChengTang1205/signal-brief.git
 cd signal-brief
-python3 -m pip install opencc-python-reimplemented edge-tts
-SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o brief_today.html
-python3 -m http.server 8000 -d dist
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install opencc-python-reimplemented
+SITE_BASE_URL=http://127.0.0.1:8000 python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o brief_today.html
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-The quick preview uses `--no-translate` and displays headlines in their original language.
+Open the [local reader](http://127.0.0.1:8000/) or [RSS feed](http://127.0.0.1:8000/rss.xml). The `--no-translate` flag keeps the original text. Press `Ctrl+C` to stop the server.
 
-Both editions keep the same stories. English mode prefers a matching English report in the same group. When `GEMINI_API_KEY` is configured (free tier on [Google AI Studio](https://aistudio.google.com/apikey)), the editorial digest, all 13 channel briefs, catalyst calendar, and top Chinese-only stories are translated incrementally via `gemini-3.5-flash-lite`, with an on-device Argos CTranslate2 model as automatic fallback for tail stories or keyless builds. For local on-device translation, install `python3 -m pip install ctranslate2 sentencepiece` and omit `--no-translate` from the quick preview above. Always verify names and figures against the linked source.
+This setup skips the optional podcast dependency. If you see `No module named 'edge_tts'`, the site and RSS feed still work. To enable podcasts, install `edge-tts`. It sends the script to an online speech service.
 
-Open http://localhost:8000. The local command skips translation. Use Python 3.12, as in CI.
+For **translation in both directions**, stop the server and run these commands in the same terminal. The two empty values ignore any existing model keys for this build only. The first run downloads and caches the models using `curl`. If the English-to-Chinese model is unavailable, the app may try an online translator. Check names and figures against the originals.
+
+```bash
+python3 -m pip install ctranslate2 sentencepiece
+GEMINI_API_KEY='' DEEPSEEK_API_KEY='' SITE_BASE_URL=http://127.0.0.1:8000 \
+  python3 brief_runner/daily_brief.py --no-seen --app-dir dist -o brief_today.html
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
 
 ## Hosting and delivery
 
-GitHub Pages derives the site URL, including the project path. For Cloudflare Pages or another custom host, set the Actions variable `SITE_BASE_URL` to the full public URL.
+For the site, RSS and basic translation, [follow the three steps above](#publish-your-first-edition) and leave all optional settings empty. GitHub Pages derives the site URL, including the project path. For Cloudflare Pages or another custom host, set the Actions variable `SITE_BASE_URL` to the full public URL.
 
-Configure optional repository secrets in **Settings → Secrets and variables → Actions**. Set `GEMINI_API_KEY` (free tier on Google AI Studio, `$0/month` with incremental caching; optional override via `GEMINI_MODEL` variable) or `DEEPSEEK_API_KEY` for AI editorial summaries and bilingual translation. For delivery, use `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` or both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Scheduled builds that reach the morning step between 08:20 and 08:45 Hong Kong time attempt delivery. Telegram also receives breaking alerts. To preview without sending, run `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json`.
+Configure optional repository secrets in **Settings → Secrets and variables → Actions**. For AI summaries and enhanced translation, set `GEMINI_API_KEY` or `DEEPSEEK_API_KEY` after checking your provider’s quota. To override the default Gemini model, set the `GEMINI_MODEL` variable.
+
+To publish to Cloudflare Pages as well, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. If your project or branch differs from `signal-brief` or `main`, update `--project-name` and `--branch` in the [workflow](.github/workflows/update-brief.yml) first.
+
+For delivery, use `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` or both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Scheduled builds that reach the morning step between 08:20 and 08:45 Hong Kong time attempt delivery. Telegram also receives breaking alerts. To preview without sending, run `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json`.
 
 The static site works without Workers. To enable optional services, configure each Worker separately from GitHub Actions.
 

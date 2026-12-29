@@ -6,7 +6,21 @@
 
 信号早报把同一事件的中英文 RSS 报道放在一起。对照各家标题里的细节，查看明确标注的引用，再打开原文核实。你也可以换上自己的信源，用 GitHub Actions 自动发布早报。
 
-**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme) · [体验去重 · 6 条标题分 2 组](https://signal-brief-e8i.pages.dev/lab/play/?sample=quick&utm_source=github_readme_demo_zh) · [自建早报 · 下载信源配置](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)**
+**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme) · [体验去重 · 6 条标题分 2 组](https://signal-brief-e8i.pages.dev/lab/play/?sample=quick&utm_source=github_readme_demo_zh) · [三步自建](#发布第一份早报)**
+
+## 发布第一份早报
+
+**用 GitHub 免费账号发布网页和 RSS。** GitHub Actions 自动安装翻译依赖，无需配置 Cloudflare、邮件服务或模型密钥。
+
+仓库和网站都会公开。只想在自己电脑上看，可以[直接在本地预览](#1-本地体验)。
+
+1. [从模板创建仓库](https://github.com/ChengTang1205/signal-brief/generate)，选择 **Public**，例如取名 `my-brief`。先保留默认信源。
+2. 在新仓库打开 **Settings → Pages**，将 **Build and deployment → Source** 设为 **GitHub Actions**。模板已包含工作流。
+3. 打开 **Actions → Build & Deploy Signal Brief → Run workflow**，选择默认分支并运行。成功后打开 `deploy` 给出的网址。
+
+在站点地址末尾加上 `rss.xml` 即可订阅。项目站点要保留仓库名，例如 `https://YOUR-ACCOUNT.github.io/my-brief/rss.xml`。[更换信源或排查部署](#发布后按需定制)
+
+## 看去重效果
 
 打开示例即可对照两款产品的报道。第 1、3、5 条讲 Nano Banana 3，第 2、4、6 条讲 Gemini Minis。[粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme)时，分组在浏览器内完成。也可以[用 Python 复现归档样例](#用-python-复现)。
 
@@ -81,13 +95,11 @@ python3 signal-brief-dedup.zip --example merger
 
 **[v1.5.0](https://github.com/ChengTang1205/signal-brief/releases/tag/v1.5.0)** · 公开站配置了 **120 个信源，覆盖 13 个频道**，默认每 30 分钟调度一次。[对比英伟达、台积电和博通](https://signal-brief-e8i.pages.dev/compare/nvda-vs-tsm-vs-avgo/?range=1Y&utm_source=github_readme) · [预览 AI 论文早报](https://signal-brief-e8i.pages.dev/builder/?preset=research&utm_source=github_readme) · [英文版入口](https://signal-brief-e8i.pages.dev/en/?utm_source=github_readme) · [收听 Apple 播客](https://podcasts.apple.com/hk/podcast/id6845326834)
 
-### 发布第一份早报
+### 发布后按需定制
 
-1. [从模板创建仓库](https://github.com/ChengTang1205/signal-brief/generate)，在 **Settings → Pages → Source** 选择 **GitHub Actions**。
-2. 保留默认信源，或[选择场景并定制关键词](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)，用下载的文件替换 `brief_runner/feeds.json`。
-3. 在 **Actions → Build & Deploy Signal Brief → Run workflow** 启动首次构建，查看推送预览日志和 Pages 地址。手动运行会发布网站并预览消息，定时运行会按配置推送。
-
-静态网站、RSS 与双语本地翻译无需付费 API 密钥；如需启用 AI 主编精译、每日 60 秒总览与多源视角对比，**现已原生支持 Google AI Studio 免费层（`GEMINI_API_KEY`，默认 `gemini-3.5-flash-lite`，配合 7 天增量缓存与分层策略实现真 $0 运行）**，也兼容 DeepSeek。[查看部署与推送配置](#部署与推送配置)
+- **换信源**。用[配置器](https://signal-brief-e8i.pages.dev/builder/?utm_source=github_readme)下载配置，替换自己仓库里的 `brief_runner/feeds.json`，提交到默认分支。公开仓库里的文件人人可见，请勿写入私人订阅地址或密钥。
+- **检查发布**。如果 `build` 成功但 `deploy` 被跳过，检查 [第 2 步](#发布第一份早报)的 Pages 来源，再手动运行一次。[查看详细步骤与排查方法](https://signal-brief-e8i.pages.dev/guides/actions/?utm_source=github_readme)
+- **添加推送或 AI 摘要**。手动运行会发布网页，只在日志中预览消息。定时任务默认每 30 分钟调度一次，配置推送渠道后才会发送消息。[查看可选服务与推送配置](#部署与推送配置)
 
 多源专题提供中英文独立链接和原始报道。20 组金融对比按共同交易日展示收盘价变化、最大回撤和数据日期，缺失时标明不可用。本地构建可设置 `SIGNAL_COMPARE_SNAPSHOTS=1` 生成行情快照。模板链接不包含私人信源或关键词。
 
@@ -204,34 +216,44 @@ flowchart LR
 
 ### 1. 本地体验
 
-建议使用与 CI 一致的 Python 3.12。下列命令跳过翻译。
+本地预览可以跳过创建 GitHub 仓库和发布网站的步骤。准备好 Git、Python 3.12 和 `curl`，在 macOS 或 Linux 终端运行以下命令。抓取信源需要联网。
 
 ```bash
 git clone https://github.com/ChengTang1205/signal-brief.git
 cd signal-brief
-python3 -m pip install opencc-python-reimplemented edge-tts
-SITE_BASE_URL=http://localhost:8000 python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o brief_today.html
-python3 -m http.server 8000 -d dist
-# 浏览器打开 http://localhost:8000
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install opencc-python-reimplemented
+SITE_BASE_URL=http://127.0.0.1:8000 python3 brief_runner/daily_brief.py --no-seen --no-translate --app-dir dist -o brief_today.html
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-上述 `--no-translate` 仅用于快速预览，新闻保留原文。
+打开 [本地首页](http://127.0.0.1:8000/) 或 [本地 RSS](http://127.0.0.1:8000/rss.xml)。`--no-translate` 保留原文。按 `Ctrl+C` 停止预览。
 
-中英文版保留同一批新闻。英文版优先显示同一事件中匹配的英文原稿；配置免费 `GEMINI_API_KEY` 后，中文总览、13 频道精要与 Top 45 高信号中文独家报道会自动由 `gemini-3.5-flash-lite` 增量精译，其余长尾或无 Key 时由本地 Argos CTranslate2 模型兜底并保留原文链接与出处。上面的 `--no-translate` 仅用于快速预览。要在本地启用本地兜底翻译，先运行 `python3 -m pip install ctranslate2 sentencepiece`，再去掉这个选项。机器翻译可能误译专名和数字，请核对原文。
+这套命令跳过了可选的播客依赖。看到 `No module named 'edge_tts'` 时，网页和 RSS 仍可使用。若需要播客，可另装 `edge-tts`，合成时会把播客文稿发送给在线语音服务。
+
+**启用中英翻译**时，先停止预览，再在同一终端运行以下命令。两项空值仅在本次构建时忽略已有的模型密钥。首次运行会通过 `curl` 下载并缓存模型。英译中模型不可用时会尝试在线翻译。请对照原文核实专名和数字。
+
+```bash
+python3 -m pip install ctranslate2 sentencepiece
+GEMINI_API_KEY='' DEEPSEEK_API_KEY='' SITE_BASE_URL=http://127.0.0.1:8000 \
+  python3 brief_runner/daily_brief.py --no-seen --app-dir dist -o brief_today.html
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
 
 ### 2. GitHub Pages 与 Cloudflare Pages
 
-1. Fork 本仓库，在 `Settings → Pages` 将 Source 设为 **GitHub Actions**。
-2. 按需在 `Settings → Secrets and variables → Actions` 配置：
-   - `GEMINI_API_KEY`（推荐 · **免费层 $0**）：在 [Google AI Studio](https://aistudio.google.com/apikey) 免费申请，自动使用 `gemini-3.5-flash-lite`（带 7 天增量缓存与 Top 分层限流）启用中英双向 AI 主编精译、核心影响、多源视角对比与催化日程
+1. 按[发布第一份早报](#发布第一份早报)启用 GitHub Pages。只使用网页、RSS 和基础翻译时，下面的设置全部可以留空。
+2. 如需扩展功能，在 `Settings → Secrets and variables → Actions` 按需配置。密钥放入 **Secrets**，公开设置放入 **Variables**。
+   - `GEMINI_API_KEY`（可选）用于 AI 摘要、精译和多源视角对比。可在 [Google AI Studio](https://aistudio.google.com/apikey) 申请。使用前请核对自己的额度。可用变量 `GEMINI_MODEL` 更换默认模型 `gemini-3.5-flash-lite`。
    - `DEEPSEEK_API_KEY`（可选）：作为备选 OpenAI 兼容模型（未配置 `GEMINI_API_KEY` 时生效，可留空）
-   - `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（可选）：自动同步部署至 Cloudflare Pages
+   - `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（可选）用于 Cloudflare Pages。若目标项目名或分支与默认的 `signal-brief` 和 `main` 不同，先修改[工作流](.github/workflows/update-brief.yml)中的 `--project-name` 和 `--branch`。
    - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`（可选）：启用多源突发快讯与晨报推送，当日语音生成成功后附上 MP3
    - `FEISHU_WEBHOOK_URL` / `WECOM_WEBHOOK_URL`（可选）：飞书 / 企业微信晨报卡片推送
    - Variables：`SITE_BASE_URL`（GitHub Pages 自动推导网址和项目路径，使用 Cloudflare Pages 或其他域名时请填完整站点地址）、`TELEGRAM_CHANNEL_URL`、`PODCAST_OWNER_EMAIL`
    - 自托管播客时，将 `SITE_BASE_URL` 设为自己的公开站点地址。首次发布时留空 `PODCAST_ARCHIVE_ORIGIN`。第一期上线后，可将这个 Actions 变量设为自己站点上 `podcast.xml` 所在目录的完整网址，让构建在缓存丢失时从已发布站点恢复往期音频。
    - 如果通过镜像提供音频，可将 `PODCAST_MEDIA_BASE_URL` 设为该站点的部署根地址（可含子路径）。镜像应提供同一份 `data/archive/podcast/` 目录，并对 MP3 字节范围请求返回 HTTP 206。节目主页和 RSS 仍使用 `SITE_BASE_URL`。
-3. 手动触发一次 `Actions → Build & Deploy Signal Brief`，检查预览和部署结果。
+3. 修改设置后，重新运行 `Actions → Build & Deploy Signal Brief`，检查预览和部署结果。
 
 香港时间 08:20–08:45 之间运行到晨报发送步骤的定时任务会尝试推送。可用 `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json` 本地预览。
 
