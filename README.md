@@ -2,21 +2,21 @@
 
 **简体中文** · [English README](./README_EN.md) · [Compare Chinese and English news live](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [MIT](./LICENSE)
 
-**同一家公司，6 条中英文标题。哪些讲的是同一件事？**
+**同一条新闻，中文标题写 14.6%，英文标题写 5.9%。它们说的是同一段时间吗？**
 
-信号早报把同一事件的中英文 RSS 报道放在一起。对照各家标题里的细节，查看明确标注的引用，再打开原文核实。你也可以换上自己的信源，用 GitHub Actions 自动发布早报。
+信号早报用 Python 将中英文 RSS 报道按事件分组。你可以对照标题、核对原文，也可以用自己的信源发布早报。
 
-**[读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme) · [体验去重 · 6 条标题分 2 组](https://signal-brief-e8i.pages.dev/lab/play/?sample=quick&utm_source=github_readme_demo_zh) · [三步自建](#发布第一份早报)**
+- **阅读**　[对照这两篇挖矿难度报道](https://signal-brief-e8i.pages.dev/stories/2026-12-29/ev_art_7daffca852da/?utm_source=github_readme) · [读今天的早报](https://signal-brief-e8i.pages.dev/?utm_source=github_readme)
+- **试用**　[用 Python 复现 14 份营收公告分 14 组、7 篇并购报道合为 1 组](#用-python-复现) · [粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme)
+- **自建**　[三步发布网站和 RSS](#发布第一份早报) · [仅在本机预览](#1-本地体验)
 
 ## 发布第一份早报
 
-先[预览 AI 与开发早报](https://signal-brief-e8i.pages.dev/builder/?preset=ai&utm_source=github_readme)。切换信源或输入关注词，点击「预览我的早报首页」。满意后下载配置，按下面三步发布。
+GitHub 免费账号即可。仓库和网站都会公开。GitHub Actions 自动安装翻译依赖，无需配置 Cloudflare、邮件服务或模型密钥。
 
-**用 GitHub 免费账号发布网页和 RSS。** GitHub Actions 自动安装翻译依赖，无需配置 Cloudflare、邮件服务或模型密钥。
-
-仓库和网站都会公开。只想在自己电脑上看，可以[直接在本地预览](#1-本地体验)。
-
-1. [从模板创建仓库](https://github.com/ChengTang1205/signal-brief/generate)，选择 **Public**，例如取名 `my-brief`。先保留默认信源。
+1. [从模板创建仓库](https://github.com/ChengTang1205/signal-brief/generate)，选择 **Public**，例如取名 `my-brief`。
+   - **默认早报**　直接进入第 2 步。
+   - **定制早报**　[打开 AI 与开发模板](https://signal-brief-e8i.pages.dev/builder/?preset=ai&utm_source=github_readme)，选择信源和关键词，点击「预览我的早报首页」。下载 `feeds.json`，替换新仓库中的 `brief_runner/feeds.json` 并提交到默认分支。请勿写入私人链接、敏感关键词或密钥。
 2. 在新仓库打开 **Settings → Pages**，将 **Build and deployment → Source** 设为 **GitHub Actions**。模板已包含工作流。
 3. 打开 **Actions → Build & Deploy Signal Brief → Run workflow**，选择默认分支并运行。成功后打开 `deploy` 给出的网址。
 
@@ -26,7 +26,7 @@
 
 [用本期新闻实测](https://signal-brief-e8i.pages.dev/lab/play/?sample=edition&utm_source=github_readme_demo_zh)会从两组新闻各取两家媒体的原始标题，交错排列，展示浏览器和 Python 分组行号。点击「保存当期四条标题」和「下载配套引擎」，在同一目录运行 `python3 signal-brief-dedup.zip --file headlines.txt` 即可离线复算。样本随早报更新，报道不足时仍可用下面的归档案例。
 
-打开示例即可对照两款产品的报道。第 1、3、5 条讲 Nano Banana 3，第 2、4、6 条讲 Gemini Minis。[粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme)时，分组在浏览器内完成。也可以[用 Python 复现归档样例](#用-python-复现)。
+[体验去重 · 6 条标题分 2 组](https://signal-brief-e8i.pages.dev/lab/play/?sample=quick&utm_source=github_readme_demo_zh)。第 1、3、5 条讲 Nano Banana 3，第 2、4、6 条讲 Gemini Minis。[粘贴自己的标题](https://signal-brief-e8i.pages.dev/lab/play/?mode=own&utm_source=github_readme)时，分组在浏览器内完成。也可以[用 Python 复现归档样例](#用-python-复现)。
 
 [<img src="./docs/media/dedup-zh.gif" width="720" alt="两组归档样本回放。14 家公司的营收公告分为 14 组，同一笔并购的 7 篇报道归为 1 组。" />](https://signal-brief-e8i.pages.dev/lab/play/?sample=revenue&utm_source=github_readme)
 

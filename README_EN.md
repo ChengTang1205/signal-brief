@@ -2,21 +2,21 @@
 
 [简体中文](./README.md) · **English** · [MIT](./LICENSE)
 
-**Six headlines in Chinese and English. One company. Which reports cover the same launch?**
+**One headline says 14.6%. Another says 5.9%. Are they measuring the same period?**
 
-Signal Brief groups Chinese and English RSS headlines by story. Compare the details each outlet leads with, check explicit citations and open the original reports. Use the public reader or publish your own digest with GitHub Actions.
+Signal Brief uses Python to group Chinese and English RSS headlines by story. Compare headlines, check the original sources or publish your own digest.
 
-**[Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme) · [Try deduplication · 6 headlines, 2 groups](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=quick&utm_source=github_readme_demo_en) · [Publish in three steps](#publish-your-first-edition)**
+- **Read** · [Compare the two mining difficulty headlines](https://signal-brief-e8i.pages.dev/en/stories/2026-12-29/ev_art_7daffca852da/?utm_source=github_readme) · [Read today’s briefing](https://signal-brief-e8i.pages.dev/en/live/?utm_source=github_readme)
+- **Try** · [Replay 14 separate revenue reports and 7 headlines about one merger in Python](#run-the-example) · [Group your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme)
+- **Build** · [Publish a website and RSS feed in three steps](#publish-your-first-edition) · [Preview locally](#quick-start-local)
 
 ## Publish your first edition
 
-[Preview an AI and development brief](https://signal-brief-e8i.pages.dev/builder/?lang=en&preset=ai&utm_source=github_readme). Change sources or keywords, then select **Preview my front page**. Download the configuration when you like the selection.
+A free GitHub account is enough. Both the repository and the site will be public. GitHub Actions installs the translation tools. You can skip Cloudflare, email delivery and model API keys.
 
-**Publish a website and RSS feed with a free GitHub account.** GitHub Actions installs the translation tools. You can skip Cloudflare, email delivery and model API keys.
-
-Both the repository and the site will be public. To keep the site on your computer, [use the local preview](#quick-start-local).
-
-1. [Create a repository from the template](https://github.com/ChengTang1205/signal-brief/generate). Choose **Public**, name it something like `my-brief` and keep the default feeds.
+1. [Create a repository from the template](https://github.com/ChengTang1205/signal-brief/generate). Choose **Public** and name it something like `my-brief`.
+   - **Default feeds** · Continue to step 2.
+   - **Custom feeds** · [Open the AI and development preset](https://signal-brief-e8i.pages.dev/builder/?lang=en&preset=ai&utm_source=github_readme), adjust sources and keywords, then select **Preview my front page**. Download `feeds.json`, replace `brief_runner/feeds.json` in your new repository and commit to the default branch. Keep private URLs, sensitive keywords and secrets out of the file.
 2. In your new repository, open **Settings → Pages**. Under **Build and deployment → Source**, choose **GitHub Actions**. The workflow is already included.
 3. Open **Actions → Build & Deploy Signal Brief → Run workflow**. Run it on the default branch, then open the URL in the successful `deploy` job.
 
@@ -26,7 +26,7 @@ For RSS, append `rss.xml` to the site URL. For a project site, keep the reposito
 
 [Try the latest edition](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=edition&utm_source=github_readme_demo_en). Compare browser and Python groupings for four original headlines, two publishers per story. Save the headlines and the engine in one folder, then run `python3 signal-brief-dedup.zip --file headlines.txt` offline. The sample changes with each edition. If there are too few sources, use the archived examples below.
 
-The preview groups reports about Nano Banana 3 (lines 1, 3 and 5) and Gemini Minis (lines 2, 4 and 6). [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) locally in the browser or [run the archived examples in Python](#run-the-example).
+[Try deduplication · 6 headlines, 2 groups](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=quick&utm_source=github_readme_demo_en). The preview groups reports about Nano Banana 3 (lines 1, 3 and 5) and Gemini Minis (lines 2, 4 and 6). [Try your own headlines](https://signal-brief-e8i.pages.dev/en/lab/play/?mode=own&utm_source=github_readme) locally in the browser or [run the archived examples in Python](#run-the-example).
 
 [<img src="./docs/media/dedup-en.gif" width="720" alt="Replay of two archived samples. Fourteen revenue reports stay separate and seven headlines about one merger form one group." />](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=merger&utm_source=github_readme)
 
