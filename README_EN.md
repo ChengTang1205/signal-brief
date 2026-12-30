@@ -213,6 +213,8 @@ Configure optional repository secrets in **Settings â†’ Secrets and variables â†
 
 To publish to Cloudflare Pages as well, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. If your project or branch differs from `signal-brief` or `main`, update `--project-name` and `--branch` in the [workflow](.github/workflows/update-brief.yml) first.
 
+For Cloudflare Pages, set the Actions variables `INDEXNOW_ENABLED=true` and `SITE_BASE_URL` to opt into IndexNow. The optional `INDEXNOW_KEY` is a public verification string. The workflow checks the sitemap before deployment and verifies the live files before notifying IndexNow in batches of 300. It skips notifications if verification fails. Losing the checkpoint cache triggers a full batched submission. Submit `sitemap.xml` separately in Google Search Console.
+
 For delivery, use `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` or both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Scheduled builds that reach the morning step between 08:20 and 08:45 Hong Kong time attempt delivery. Telegram also receives breaking alerts. To preview without sending, run `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json`.
 
 The static site works without Workers. To enable optional services, configure each Worker separately from GitHub Actions.

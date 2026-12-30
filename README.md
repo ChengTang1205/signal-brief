@@ -257,6 +257,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
    - Variables：`SITE_BASE_URL`（GitHub Pages 自动推导网址和项目路径，使用 Cloudflare Pages 或其他域名时请填完整站点地址）、`TELEGRAM_CHANNEL_URL`、`PODCAST_OWNER_EMAIL`
    - 自托管播客时，将 `SITE_BASE_URL` 设为自己的公开站点地址。首次发布时留空 `PODCAST_ARCHIVE_ORIGIN`。第一期上线后，可将这个 Actions 变量设为自己站点上 `podcast.xml` 所在目录的完整网址，让构建在缓存丢失时从已发布站点恢复往期音频。
    - 如果通过镜像提供音频，可将 `PODCAST_MEDIA_BASE_URL` 设为该站点的部署根地址（可含子路径）。镜像应提供同一份 `data/archive/podcast/` 目录，并对 MP3 字节范围请求返回 HTTP 206。节目主页和 RSS 仍使用 `SITE_BASE_URL`。
+   - 使用 Cloudflare Pages 时，可将 Actions 变量 `INDEXNOW_ENABLED` 设为 `true` 并填写 `SITE_BASE_URL`。可选的 `INDEXNOW_KEY` 是公开的站点验证标识。部署前自动校验站点地图，部署后核对线上文件，再按每批 300 个地址通知 IndexNow。验证失败会跳过本轮通知。缓存失效时会重新分批提交全部页面。Google Search Console 需单独提交站点根目录的 `sitemap.xml`。
 3. 修改设置后，重新运行 `Actions → Build & Deploy Signal Brief`，检查预览和部署结果。
 
 香港时间 08:20–08:45 之间运行到晨报发送步骤的定时任务会尝试推送。可用 `SITE_BASE_URL=http://localhost:8000 python3 brief_runner/push_webhook.py --dry-run --data dist/data/latest.json` 本地预览。
