@@ -23,15 +23,17 @@ class SelfHostingTests(unittest.TestCase):
         ]:
             with self.subTest(repo=repo, override=override), TemporaryDirectory() as folder:
                 env_file = Path(folder) / "env"
+                outputs = Path(folder) / "outputs"
                 subprocess.run(
                     ["bash", "-eu", "-c", script],
                     env={
                         "PATH": os.environ["PATH"], "GITHUB_REPOSITORY": f"Example/{repo}",
-                        "GITHUB_REPOSITORY_OWNER": "Example", "GITHUB_ENV": str(env_file),
+                        "GITHUB_REPOSITORY_OWNER": "Example", "GITHUB_ENV": str(env_file), "GITHUB_OUTPUT": str(outputs),
                         "CONFIGURED_URL": override, "status": "404",
                     },
                     check=True,
                 )
+                self.assertEqual(outputs.read_text().strip(), f"site_url={expected}")
                 self.assertEqual(env_file.read_text().strip(), f"SITE_BASE_URL={expected}")
 
     def test_digest_links_use_configured_project_site(self):
