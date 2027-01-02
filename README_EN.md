@@ -22,7 +22,13 @@ A free GitHub account is enough. Both the repository and the site will be public
 
 For RSS, append `rss.xml` to the site URL. For a project site, keep the repository name in the path, as in `https://YOUR-ACCOUNT.github.io/my-brief/rss.xml`. [Change feeds or troubleshoot deployment](#customize-your-site).
 
+**Check the run summary.** **Verified publication** links to the home page and RSS feed after the reader loads and the published RSS matches the build. **Build only** means no publication target is configured. Follow the Pages settings link and rerun, or configure both Cloudflare Pages secrets and set `SITE_BASE_URL` to the public site address.
+
+The build keeps the previous release if too many English headlines are missing. The summary identifies affected rows by their zero-based index in `data/latest.json`. For `model-unavailable`, check the local model installation. For `fact-or-quality-check`, compare the source amounts and percentages with the translation. Short financial headlines get an extra local attempt if the subject, action and amount can all be checked. No additional API key is needed.
+
 ## See how grouping works
+
+Choose **Edit these headlines in the lab** below a story’s source list. Run the original pair, then change a place or company name and rerun it. The browser compares the original wording, so headlines in different languages may land in separate groups.
 
 [Try the latest edition](https://signal-brief-e8i.pages.dev/en/lab/play/?sample=edition&utm_source=github_readme_demo_en). Compare browser and Python groupings for four original headlines, two publishers per story. Save the headlines and the engine in one folder, then run `python3 signal-brief-dedup.zip --file headlines.txt` offline. The sample changes with each edition. If there are too few sources, use the archived examples below.
 
@@ -34,7 +40,7 @@ In the archive, similar wording put 14 companies in one group. The Python replay
 
 [Check eight earnings headline pairs](docs/audits/financial-headlines.md) · [Follow channels and keywords](https://signal-brief-e8i.pages.dev/en/live/?cat=following&utm_source=github_readme)
 
-Choose **Follow story** in the reader to prioritize updates on this device. When arriving from a comparison page, confirm the follow in the reader. You can mute individual stories. Favorite channels, keywords and watchlist symbols shape up to five personal picks. Use RSS, calendar reminders or the Mandarin podcast while email delivery is waitlisted.
+Choose **Follow story** in the reader to prioritize updates on this device. Follow or unfollow directly on a comparison page. My Brief keeps the saved link even when a group splits or the current edition has no clear match. Favorite channels, keywords and watchlist symbols shape up to five personal picks. Use RSS, calendar reminders or the Mandarin podcast while email delivery is waitlisted.
 
 ## Run the example
 

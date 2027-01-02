@@ -22,7 +22,13 @@ GitHub 免费账号即可。仓库和网站都会公开。GitHub Actions 自动�
 
 在站点地址末尾加上 `rss.xml` 即可订阅。项目站点要保留仓库名，例如 `https://YOUR-ACCOUNT.github.io/my-brief/rss.xml`。[更换信源或排查部署](#发布后按需定制)
 
+**如何确认上线**　打开这次运行的 Summary。看到 **Verified publication** 后，点击首页和 RSS 链接检查内容。**Build only** 表示本次只构建文件，请按摘要里的链接检查 Pages 设置，再重新运行。使用 Cloudflare 单独发布时，配置好两项 Pages 密钥，并把 `SITE_BASE_URL` 设为公开站点地址。
+
+若英文标题缺失超限，工作流会保留上一版。摘要中 `events[数字]` 表示本期新闻在 `data/latest.json` 中从零开始的位置。先看 `model-unavailable` 对应的本地模型安装日志。遇到 `fact-or-quality-check`，请核对原题中的金额、比例与译文。对能核对主体、动作和金额的简短主标题，系统会在本机额外尝试一次，无需申请新的模型密钥。
+
 ## 看去重效果
+
+在专题来源列表下方选择「用这两条原题试试分组」，可以把两条公开原题带进实验室。先运行，再改一个地名或公司名重跑。浏览器只比较原题文字，跨语言报道可能被分开。
 
 [用本期新闻实测](https://signal-brief-e8i.pages.dev/lab/play/?sample=edition&utm_source=github_readme_demo_zh)会从两组新闻各取两家媒体的原始标题，交错排列，展示浏览器和 Python 分组行号。点击「保存当期四条标题」和「下载配套引擎」，在同一目录运行 `python3 signal-brief-dedup.zip --file headlines.txt` 即可离线复算。样本随早报更新，报道不足时仍可用下面的归档案例。
 
@@ -34,7 +40,7 @@ GitHub 免费账号即可。仓库和网站都会公开。GitHub Actions 自动�
 
 [查看 8 组财报分组测试](docs/audits/financial-headlines.md) · [关注频道和关键词](https://signal-brief-e8i.pages.dev/?cat=following&utm_source=github_readme)
 
-在精读面板点「追踪此事件」，首页会优先提示该事件新增的报道。从对读页进入后，需在面板确认追踪，也可随时停止。关注频道、关键词和自选行情后，首页优先列出至多五条相关新闻。阅读进度和偏好保存在本机。邮件目前仅开放候补登记，可通过日历、RSS 或播客追更。
+在精读面板点「追踪此事件」，首页会优先提示该事件新增的报道。也可在对读专题页直接追踪或取消。在「我的早报」可回看已保存的专题。报道拆组或无法确认对应关系时，只保留原专题链接。关注频道、关键词和自选行情后，首页优先列出至多五条相关新闻。阅读进度和偏好保存在本机。邮件目前仅开放候补登记，可通过日历、RSS 或播客追更。
 
 ## 用 Python 复现
 

@@ -18,6 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
+      rss_sha: ${{ steps.assets.outputs.rss_sha }}
       deploy_pages: ${{ steps.pages.outputs.enabled }}
       site_url: ${{ steps.pages.outputs.site_url }}
     env:
@@ -59,6 +60,11 @@ jobs:
           else
             echo "GitHub Pages publishing source is $enabled. Skipping GitHub Pages deployment."
             echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+              echo "::warning::Build only. No publication target is configured."
+              echo "### Build only · no site will be published" >> "$GITHUB_STEP_SUMMARY"
+              echo "Choose **GitHub Actions** in [Settings → Pages]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages), then rerun this workflow. For Cloudflare, configure both Pages secrets." >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
 
           # Pages may be disabled for Cloudflare-only deployments.
@@ -144,16 +150,10 @@ jobs:
             -o "$RUNNER_TEMP/brief.html"
 
       - name: Check site assets before deployment
+        id: assets
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          data = json.loads(Path("dist/data/latest.json").read_text())
-          stats = data["english_edition"]
-          if stats["missing_headlines"] > max(2, len(data["events"]) // 50):
-              raise SystemExit("Too many missing English headlines. Keeping the previous deployment.")
-          PY
-          for file in index.html en/index.html data/latest.json data/latest-top.json pulse.js qrcode.js sitemap.xml stories/index.html en/stories/index.html compare/nvda-vs-amd/index.html tools/index.html tools/dca-calculator/index.html builder/index.html lab/dedup/signal-brief-dedup.zip; do
+          python3 brief_runner/check_publication.py dist
+          for file in index.html rss.xml en/index.html data/latest.json data/latest-top.json pulse.js qrcode.js sitemap.xml stories/index.html en/stories/index.html compare/nvda-vs-amd/index.html tools/index.html tools/dca-calculator/index.html builder/index.html lab/dedup/signal-brief-dedup.zip; do
             test -s "dist/$file" || { echo "::error::Missing $file"; exit 1; }
           done
 
@@ -220,6 +220,14 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=signal-brief --branch=main --commit-dirty=true
 
+      - name: Check Cloudflare home page and RSS
+        if: steps.cf_pages.outcome == 'success'
+        continue-on-error: ${{ steps.pages.outputs.enabled == 'true' }}
+        env:
+          PUBLISHED_URL: ${{ steps.cf_pages.outputs.deployment-url || vars.SITE_BASE_URL }}
+          EXPECTED_RSS_SHA: ${{ steps.assets.outputs.rss_sha }}
+        run: python3 brief_runner/check_publication.py
+
       - name: Notify IndexNow for Cloudflare-only sites
         if: steps.cf_pages.outcome == 'success' && steps.pages.outputs.enabled != 'true' && vars.INDEXNOW_ENABLED == 'true' && vars.SITE_BASE_URL != ''
         continue-on-error: true
@@ -252,12 +260,17 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - uses: actions/checkout@v4
-        if: vars.INDEXNOW_ENABLED == 'true'
         with:
           sparse-checkout: |
             .github/actions/indexnow
             brief_runner
           persist-credentials: false
+
+      - name: Check published home page and RSS
+        env:
+          PUBLISHED_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_RSS_SHA: ${{ needs.build.outputs.rss_sha }}
+        run: python3 brief_runner/check_publication.py
 
       - name: Notify IndexNow from the published Pages artifact
         if: vars.INDEXNOW_ENABLED == 'true'
